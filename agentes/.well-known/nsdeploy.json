@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "jcads_ad_desk",
+      "front_man": "ad_desk",
+      "aliases": [
+        "jcads_ad_desk",
+        "ad_desk"
+      ],
+      "url": "jcads_ad_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
