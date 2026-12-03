@@ -1,0 +1,14 @@
+/agentes/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/agentes/jcads_ad_desk.network.json
+  Access-Control-Allow-Origin: *
+/agentes/links.json
+  Access-Control-Allow-Origin: *
+/agentes/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/agentes/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/agentes/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/agentes/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
