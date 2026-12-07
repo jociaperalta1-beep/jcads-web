@@ -131,6 +131,10 @@ async function saveMediaBlob(blob, meta = {}) {
     source: meta.source || "",
     prompt: meta.prompt || "",
     previewUrl: meta.previewUrl || "",
+    license: meta.license || "",
+    author: meta.author || "",
+    credit: meta.credit || "",
+    sourcePage: meta.sourcePage || "",
     addedAt: Date.now(),
   };
   await saveMediaRecord(record);
@@ -145,6 +149,8 @@ async function saveMediaBlob(blob, meta = {}) {
     duration: record.duration,
     size: record.size,
     source: record.source,
+    license: record.license,
+    credit: record.credit,
   });
   emit("media");
   return record.id;
@@ -280,6 +286,8 @@ export async function rehydrateMedia() {
       duration: rec.duration,
       size: rec.blob?.size || rec.size || 0,
       source: rec.source || "",
+      license: rec.license || "",
+      credit: rec.credit || "",
     });
   }
   emit("media");

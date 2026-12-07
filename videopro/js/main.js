@@ -784,7 +784,7 @@ function setLanguage(lang) {
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   if (!location.protocol.startsWith("http")) return;
-  navigator.serviceWorker.register("sw.js").catch((err) => console.warn("[JCVP] SW", err));
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => reg?.update?.().catch(() => {})).catch((err) => console.warn("[JCVP] SW", err));
 }
 
 boot().catch((err) => {

@@ -8,11 +8,14 @@ import {
   isProAnimation,
 } from "./core.js";
 import { addMediaClip, removeMedia, mediaLabel, importAudioBlob } from "./media.js";
-import { generateAIVideo } from "./ai.js";
-import { searchITunes, addTrackToLibrary, downloadTrack } from "./music.js";
+import { generateAIVideo, estimateSeconds } from "./ai.js";
+import {
+  FREE_LIBRARY, addFreeTrack, downloadFreeTrack, searchFreeMusic, searchITunes,
+  creditText, needsCredit, fmtSeconds,
+} from "./music.js";
 import {
   getMonetization, openDirectLink, grantReward, canExportWithoutWatermark,
-  rewardMinutesLeft, hasProAccess, checkAIQuota, recordAIUse, grantExtraAIUses,
+  rewardMinutesLeft, rewardActive, hasProAccess, checkAIQuota, recordAIUse, grantExtraAIUses,
   hasProTipsUnlocked, unlockProTips, formatVideoEmbedUrl,
 } from "./monetization.js";
 import { toast, confirmAction, openModal, closeModal } from "./ui.js";
@@ -52,9 +55,19 @@ const musicState = {
   results: [],
   loading: false,
   error: "",
+  itTerm: "",
+  itResults: [],
+  itLoading: false,
+  itError: "",
+  showItunes: false,
+  busy: {},          // id de pista -> "add" | "download"
   previewId: null,
   audio: null,
 };
+const trackIndex = new Map(); // id -> pista (biblioteca incluida + resultados de búsqueda)
+FREE_LIBRARY.forEach((t) => trackIndex.set(t.id, t));
+
+let aiJob = null; // generación de video IA en curso (una a la vez)
 
 let lastTextAnimation = "fade";
 
@@ -74,6 +87,10 @@ export function initPanels() {
     if (e.target.id === "musicQuery" && e.key === "Enter") {
       e.preventDefault();
       doMusicSearch();
+    }
+    if (e.target.id === "itunesQuery" && e.key === "Enter") {
+      e.preventDefault();
+      doItunesSearch();
     }
   });
 
@@ -155,6 +172,7 @@ function mediaCardHTML(media) {
         <div class="mc-actions">
           <button class="mc-add" data-action="add">+ ${isAudio ? "Audio" : "Pista"}</button>
           ${isVideo || isImage ? `<button class="mc-add" data-action="overlay">Sup.</button>` : ""}
+          ${media.credit ? `<button class="mc-add" data-action="media-credit" title="Copiar crédito de la licencia">©</button>` : ""}
           <button class="mc-del" data-action="delete-media" title="Eliminar de la biblioteca">✕</button>
         </div>
       </div>
@@ -177,20 +195,72 @@ function textPanelHTML() {
   `;
 }
 
+function trackRowHTML(t) {
+  const playing = musicState.previewId === t.id;
+  const busy = musicState.busy[t.id];
+  const credit = needsCredit(t);
+  return `
+    <div class="music-row" data-track="${escapeHtml(t.id)}" style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px">
+      <button class="btn tiny ${playing ? "primary" : "ghost"}" data-action="music-play" title="Escuchar" aria-label="Escuchar" style="width:34px;min-width:34px;padding:6px 0">${playing ? "❚❚" : "▶"}</button>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.title)}</div>
+        <div style="font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.artist)}${t.mood ? " · " + escapeHtml(t.mood) : ""}${t.duration ? " · " + fmtSeconds(t.duration) : ""}</div>
+        <div style="font-size:11px;margin-top:2px">
+          <span style="color:#6ee7b7;font-weight:700">${escapeHtml(t.license || "Licencia libre")}</span>
+          ${credit ? `· <a href="#" data-action="music-credit" style="color:inherit;text-decoration:underline">copiar crédito</a>` : "· sin crédito obligatorio"}
+        </div>
+      </div>
+      <button class="btn tiny primary" data-action="music-add" ${busy ? "disabled" : ""} title="Añadir al video">${busy === "add" ? "…" : "+ Usar"}</button>
+      <button class="btn tiny ghost" data-action="music-download" ${busy ? "disabled" : ""} title="Descargar al teléfono" aria-label="Descargar">${busy === "download" ? "…" : "⬇"}</button>
+    </div>`;
+}
+
 function audioPanelHTML() {
   const audioList = [...store.media.values()].filter((m) => m.type === "audio");
+  const it = musicState;
   return `
-    <div class="import-row">
-      <button class="btn primary" data-action="import">Importar música o voz</button>
+    <div class="import-row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" data-action="music-import-phone">📱 Subir música de mi teléfono</button>
     </div>
-    <div class="ai-card" style="margin-top:14px">
-      <h3>Estudio de Música & Subir tu Música</h3>
-      <p>Sube tus propios archivos de audio (.mp3 / .wav) o abre el estudio IA completo.</p>
-      <button class="btn accent wide" data-action="open-ai-music" style="margin-top:8px">Abrir Creador de Música IA</button>
-    </div>
-    <div class="side-label" style="margin-top:16px">Pistas de audio · ${audioList.length}</div>
+    <p class="mini-help" style="margin-top:6px">MP3, M4A, WAV, OGG, AAC u OPUS desde tus archivos o descargas.</p>
+
+    <div class="side-label" style="margin-top:14px">Tu audio en este proyecto · ${audioList.length}</div>
     ${audioList.length ? `<div class="media-grid">${audioList.map(mediaCardHTML).join("")}</div>` : `
-      <div class="empty-note"><strong>Sin audio todavía</strong>Importa tus propias canciones.</div>`}
+      <div class="empty-note"><strong>Sin audio todavía</strong>Elige una canción de “Música libre” o sube la tuya.</div>`}
+
+    <div class="ai-card" style="margin-top:16px">
+      <h3>🎵 Música libre (canciones completas)</h3>
+      <p style="font-size:12px">Puedes usarlas en videos publicados y monetizados (TikTok, YouTube, Reels). Licencia <b>CC BY 4.0</b>: pon el crédito en la descripción del video (botón “copiar crédito”).</p>
+      <div style="margin-top:8px">${FREE_LIBRARY.map(trackRowHTML).join("")}</div>
+    </div>
+
+    <div class="ai-card" style="margin-top:14px">
+      <h3>🔎 Buscar más música libre</h3>
+      <p style="font-size:12px">Resultados de Openverse y ccMixter, solo con licencias que permiten uso comercial. Revisa la licencia de cada pista.</p>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input class="text-input" id="musicQuery" placeholder="Ej: happy, piano, lofi, epic" value="${escapeHtml(it.term)}" style="flex:1;min-width:0">
+        <button class="btn primary tiny" data-action="music-search">${it.loading ? "…" : "Buscar"}</button>
+      </div>
+      ${it.error ? `<p class="mini-help" style="color:#fca5a5;margin-top:6px">${escapeHtml(it.error)}</p>` : ""}
+      ${it.results.length ? `<div style="margin-top:8px">${it.results.map(trackRowHTML).join("")}</div>` : ""}
+    </div>
+
+    <div class="ai-card" style="margin-top:14px;opacity:.92">
+      <h3>🔒 Canciones comerciales (iTunes)</h3>
+      <p style="font-size:12px"><b>Solo vista previa de 30 s, con derechos de autor.</b> No se pueden usar en videos publicados, por eso no se pueden añadir ni descargar.</p>
+      ${it.showItunes ? `
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input class="text-input" id="itunesQuery" placeholder="Artista o canción" value="${escapeHtml(it.itTerm)}" style="flex:1;min-width:0">
+          <button class="btn ghost tiny" data-action="itunes-search">${it.itLoading ? "…" : "Buscar"}</button>
+        </div>
+        ${it.itError ? `<p class="mini-help" style="color:#fca5a5;margin-top:6px">${escapeHtml(it.itError)}</p>` : ""}
+        ${it.itResults.map((t) => `
+          <div class="music-row" data-itunes="${escapeHtml(t.id)}" style="display:flex;gap:8px;align-items:center;padding:6px 0">
+            <button class="btn tiny ${musicState.previewId === "it-" + t.id ? "primary" : "ghost"}" data-action="itunes-play" style="min-width:38px">${musicState.previewId === "it-" + t.id ? "❚❚" : "▶"}</button>
+            <div style="flex:1;min-width:0;font-size:12px"><b>${escapeHtml(t.title)}</b><br><span style="opacity:.7">${escapeHtml(t.artist)} · solo vista previa</span></div>
+          </div>`).join("")}
+      ` : `<button class="btn ghost tiny" data-action="itunes-show" style="margin-top:6px">Mostrar vista previa de canciones comerciales</button>`}
+    </div>
   `;
 }
 
@@ -252,6 +322,14 @@ function aiPanelHTML() {
           <option value="ilustracion">Ilustración digital</option>
         </select>
       </div>
+      <div class="field-row" style="margin-top:8px">
+        <label>Imágenes</label>
+        <select class="select" id="panelAiMode">
+          <option value="auto" selected>Automático: IA + fotos libres si la IA está ocupada (recomendado)</option>
+          <option value="photos">Rápido: solo fotos libres (≈20 s)</option>
+          <option value="ai">Solo imágenes IA (lento: ≈1 min por escena)</option>
+        </select>
+      </div>
       <div class="quota-badge" style="margin-top:8px">
         Usos de IA hoy: <strong>${quota.unlimited ? "Ilimitados (Premium/Pro)" : `${quota.remaining} de ${quota.limit} disponibles`}</strong>
       </div>
@@ -260,28 +338,9 @@ function aiPanelHTML() {
 
     <!-- Music Card -->
     <div class="ai-card" style="margin-bottom:14px;">
-      <h3>🎵 Creador de Música + Subir Audio</h3>
-      <p>Genera bases instrumentales instantáneas o sube tus canciones .mp3/.wav.</p>
-      
-      <div style="margin:10px 0; padding:10px; border:2px dashed var(--line-strong); border-radius:10px; text-align:center;">
-        <p style="margin:0 0 6px; font-size:12px; font-weight:600;">Sube tu música (.mp3 / .wav)</p>
-        <button class="btn primary tiny" data-action="panel-upload-music">Seleccionar archivo</button>
-      </div>
-
-      <div class="field-row" style="margin-top:8px">
-        <label>Género Instrumental</label>
-        <select class="select" id="panelMusicGenre">
-          <option value="electronica">Electrónica / Dance</option>
-          <option value="reggaeton">Reggaetón / Urbano</option>
-          <option value="lofi">Lo-Fi Chill</option>
-          <option value="cinematico">Cinemático Épico</option>
-        </select>
-      </div>
-      <div class="field-row" style="margin-top:8px">
-        <label>BPM</label>
-        <input type="range" class="range" id="panelMusicBpm" min="80" max="160" step="4" value="120">
-      </div>
-      <button class="btn accent wide" data-action="panel-ai-music" style="margin-top:8px">Generar e Insertar Música IA</button>
+      <h3>🎵 Música para tu video</h3>
+      <p>17 canciones completas de música libre para usar en videos publicados, o sube la tuya desde el teléfono.</p>
+      <button class="btn accent wide" data-action="goto-free-music" style="margin-top:8px">Abrir Música libre</button>
     </div>
 
     <!-- Voiceover Card -->
@@ -318,11 +377,11 @@ export function openAiStudioModal() {
       <h2>✨ Estudio IA Profesional (Estilo Canva)</h2>
       <button class="icon-btn" data-close>✕</button>
     </div>
-    <p class="modal-sub">Crea videos, imágenes, música sin copyright y voces en off con inteligencia artificial con cuota libre o acceso ilimitado.</p>
+    <p class="modal-sub">Crea videos con IA, agrega música libre y voces en off.</p>
 
     <div class="ai-tabs" style="display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid var(--line); padding-bottom:8px;">
       <button class="btn primary tiny" data-aitab="video">🎬 Creador de Videos & Imágenes</button>
-      <button class="btn ghost tiny" data-aitab="music">🎵 Creador de Música + Subir</button>
+      <button class="btn ghost tiny" data-aitab="music">🎵 Música</button>
       <button class="btn ghost tiny" data-aitab="voice">🎙️ Guiones y Voz en Off</button>
     </div>
 
@@ -330,7 +389,7 @@ export function openAiStudioModal() {
       <!-- Tab Video/Images -->
       <div class="ai-tab-pane" data-pane="video">
         <div class="ai-card">
-          <h3>Creador de Imágenes y Videos con IA (Pollinations AI)</h3>
+          <h3>Creador de Videos con IA</h3>
           <p>Describe tu idea y genera escenas reales con movimiento y títulos animados.</p>
           <div class="field-row" style="margin-top:10px">
             <label>Idea o descripción amplia</label>
@@ -355,6 +414,15 @@ export function openAiStudioModal() {
               <option value="ilustracion">Ilustración digital</option>
             </select>
           </div>
+          <div class="field-row" style="margin-top:8px">
+            <label>Imágenes</label>
+            <select class="select" id="modalAiMode">
+              <option value="auto" selected>Automático: IA + fotos libres si la IA está ocupada (recomendado)</option>
+          <option value="photos">Rápido: solo fotos libres (≈20 s)</option>
+          <option value="ai">Solo imágenes IA (lento: ≈1 min por escena)</option>
+            </select>
+          </div>
+          <p class="mini-help" style="margin-top:6px">La IA gratuita crea 1 imagen cada 45 segundos. Si está ocupada, la escena se completa con una foto libre (Wikimedia/Openverse) para que el video siempre se termine.</p>
           <div class="quota-badge" style="margin-top:10px">
             Usos de IA hoy: <strong>${quota.unlimited ? "Ilimitados (Premium/Pro)" : `${quota.remaining} de ${quota.limit} disponibles`}</strong>
           </div>
@@ -365,28 +433,13 @@ export function openAiStudioModal() {
       <!-- Tab Music -->
       <div class="ai-tab-pane" data-pane="music" style="display:none;">
         <div class="ai-card">
-          <h3>Creador de Música con IA & Subir tu Música</h3>
-          <p>Genera beats instrumentales sin copyright o sube tus propios archivos de música (.mp3/.wav).</p>
-          
+          <h3>Música para tu video</h3>
+          <p>Usa canciones completas de <b>Música libre</b> (se pueden publicar, con crédito) o sube tu propia música desde el teléfono.</p>
+          <button class="btn accent wide" id="modalGotoFreeMusicBtn" style="margin-top:10px">🎵 Abrir Música libre (17 canciones)</button>
           <div style="margin:14px 0; padding:12px; border:2px dashed var(--line-strong); border-radius:10px; text-align:center;">
-            <p style="margin:0 0 8px; font-size:13px; font-weight:600;">Sube tu propia música (.mp3 / .wav)</p>
+            <p style="margin:0 0 8px; font-size:13px; font-weight:600;">Sube tu propia música (.mp3 / .m4a / .wav)</p>
             <button class="btn primary" id="modalUploadMusicBtn">Seleccionar archivo de audio</button>
           </div>
-
-          <div class="field-row" style="margin-top:12px">
-            <label>Género Instrumental</label>
-            <select class="select" id="modalMusicGenre">
-              <option value="electronica">Electrónica / Dance</option>
-              <option value="reggaeton">Reggaetón / Urbano</option>
-              <option value="lofi">Lo-Fi Chill</option>
-              <option value="cinematico">Cinemático Épico</option>
-            </select>
-          </div>
-          <div class="field-row" style="margin-top:8px">
-            <label>BPM (<span id="modalBpmVal">120</span>)</label>
-            <input type="range" class="range" id="modalMusicBpm" min="80" max="160" step="4" value="120">
-          </div>
-          <button class="btn accent wide" id="modalGenerateMusicBtn" style="margin-top:10px">Generar e Insertar Música Instrumental</button>
         </div>
       </div>
 
@@ -433,54 +486,24 @@ export function openAiStudioModal() {
     }
 
     if (e.target.id === "modalUploadMusicBtn") {
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = "audio/*";
-      input.onchange = async (ev) => {
-        const file = ev.target.files?.[0];
-        if (file) {
-          const mediaId = await importAudioBlob(file, { name: file.name, fileName: file.name });
-          const clip = addMediaClip(mediaId, "t-audio");
-          if (clip) {
-            toast("Música propia subida e insertada en la línea de tiempo.", "ok");
-            emit("project");
-            closeModal(true);
-          }
-        }
-      };
-      input.click();
+      closeModal(true);
+      pickPhoneMusic();
+    }
+
+    if (e.target.id === "modalGotoFreeMusicBtn") {
+      closeModal(true);
+      openAudioPanel();
     }
 
     if (e.target.id === "modalAiCreateBtn") {
       const idea = $("#modalAiIdea")?.value.trim();
       const scenes = Number($("#modalAiScenes")?.value || 4);
       const style = $("#modalAiStyle")?.value || "cinematico";
+      const imageMode = $("#modalAiMode")?.value || "auto";
       if (!idea) { toast("Escribe una idea para el video.", "err"); return; }
       closeModal(true);
-      generateAIVideo({
-        idea,
-        scenes,
-        style,
-        onProgress: ({ message }) => toast(message, ""),
-      }).then(() => {
-        toast("¡Video con IA generado y montado con éxito!", "ok", 6000);
-      }).catch(err => {
-        toast("Error en IA: " + (err.message || err), "err", 7000);
-      });
+      runAIVideo({ idea, scenes, style, imageMode });
     }
-  });
-
-  $("#modalMusicBpm")?.addEventListener("input", (e) => {
-    const val = $("#modalBpmVal");
-    if (val) val.textContent = e.target.value;
-  });
-
-  $("#modalGenerateMusicBtn")?.addEventListener("click", () => {
-    toast("Generando beat instrumental con Web Audio API...", "ok");
-    setTimeout(() => {
-      toast("¡Música instrumental insertada en la pista de audio!", "ok");
-      closeModal(true);
-    }, 1000);
   });
 
   $("#modalVoiceSpeakBtn")?.addEventListener("click", () => {
@@ -518,44 +541,25 @@ function onPanelClick(e) {
     const idea = $("#panelAiIdea")?.value.trim();
     const scenes = Number($("#panelAiScenes")?.value || 4);
     const style = $("#panelAiStyle")?.value || "cinematico";
+    const imageMode = $("#panelAiMode")?.value || "auto";
     if (!idea) { toast("Escribe una idea para el video.", "err"); return; }
-    toast("Iniciando generación de vídeo con IA...", "ok");
-    generateAIVideo({
-      idea,
-      scenes,
-      style,
-      onProgress: ({ message }) => toast(message, ""),
-    }).then(() => {
-      toast("¡Vídeo con IA generado y montado con éxito!", "ok", 6000);
-    }).catch(err => {
-      toast("Error en IA: " + (err.message || err), "err", 7000);
-    });
+    runAIVideo({ idea, scenes, style, imageMode });
     return;
   }
 
-  if (action === "panel-upload-music") {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "audio/*";
-    input.onchange = async (ev) => {
-      const file = ev.target.files?.[0];
-      if (file) {
-        await importAudioBlob(file, { name: file.name, fileName: file.name });
-        toast("Música subida correctamente.", "ok");
-        renderPanel();
-      }
-    };
-    input.click();
+  if (action === "panel-upload-music" || action === "music-import-phone") {
+    pickPhoneMusic();
     return;
   }
 
-  if (action === "panel-ai-music") {
-    const genre = $("#panelMusicGenre")?.value || "electronica";
-    const bpm = Number($("#panelMusicBpm")?.value || 120);
-    generateAIMusic({ genre, bpm }).then(() => {
-      toast("¡Música instrumental generada e insertada!", "ok");
-      renderPanel();
-    }).catch(err => toast("Error: " + (err.message || err), "err"));
+  if (action === "goto-free-music") {
+    openAudioPanel();
+    return;
+  }
+
+  if (action.startsWith("music-") || action.startsWith("itunes-")) {
+    e.preventDefault();
+    onMusicAction(action, actionEl);
     return;
   }
 
@@ -640,6 +644,11 @@ function onPanelClick(e) {
       toast("Clip añadido a superposición.", "ok");
       emit("project");
     }
+    return;
+  }
+
+  if (action === "media-credit") {
+    copyText(media.credit).then((ok) => toast(ok ? "Crédito copiado. Pégalo en la descripción de tu video." : media.credit, ok ? "ok" : "", 6000));
     return;
   }
 
@@ -728,4 +737,245 @@ function applyFilterAll() {
     return;
   }
   toast("Filtro aplicado a todos los clips visuales.", "ok");
+}
+
+/* ---------------- Generación de video IA con barra de progreso ---------------- */
+
+function progressBox() {
+  let box = document.getElementById("aiProgress");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "aiProgress";
+    box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:0 auto;background:#111827;color:#fff;border:1px solid rgba(168,85,247,.6);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <strong>✨ Creando video con IA</strong>
+        <button type="button" data-ai-cancel class="btn tiny ghost">Cancelar</button>
+      </div>
+      <div data-ai-msg style="margin:8px 0 8px;line-height:1.35">Preparando…</div>
+      <div style="height:6px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden">
+        <div data-ai-bar style="height:100%;width:2%;background:linear-gradient(90deg,#a855f7,#22d3ee);transition:width .4s"></div>
+      </div>
+      <div data-ai-hint style="margin-top:6px;font-size:11px;opacity:.7"></div>`;
+    document.body.appendChild(box);
+  }
+  return box;
+}
+
+function runAIVideo({ idea, scenes, style, imageMode }) {
+  if (aiJob) {
+    toast("Ya hay un video con IA en preparación. Espera a que termine o cancélalo.", "err", 5000);
+    return;
+  }
+  if (navigator.onLine === false) {
+    toast("No hay conexión a internet. Conéctate y vuelve a intentar.", "err", 6000);
+    return;
+  }
+  const controller = new AbortController();
+  aiJob = controller;
+  const box = progressBox();
+  box.hidden = false;
+  const secs = estimateSeconds(scenes, imageMode);
+  box.querySelector("[data-ai-hint]").textContent = `Tiempo aproximado: ${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}. Puedes seguir editando mientras tanto; no cierres la página.`;
+  box.querySelector("[data-ai-cancel]").onclick = () => controller.abort();
+  const setP = ({ pct, message }) => {
+    box.querySelector("[data-ai-msg]").textContent = message || "";
+    box.querySelector("[data-ai-bar]").style.width = `${clamp(pct || 0, 2, 100)}%`;
+  };
+  // Evitar que el teléfono apague la pantalla durante la espera (si el navegador lo permite)
+  let wakeLock = null;
+  try { navigator.wakeLock?.request("screen").then((l) => { wakeLock = l; }).catch(() => {}); } catch { /* ignore */ }
+
+  generateAIVideo({ idea, scenes, style, imageMode, signal: controller.signal, onProgress: setP })
+    .then((res) => {
+      const parts = [];
+      if (res.aiImages) parts.push(`${res.aiImages} con IA`);
+      if (res.freePhotos) parts.push(`${res.freePhotos} con fotos libres`);
+      if (res.colorBackgrounds) parts.push(`${res.colorBackgrounds} con fondo de color porque la IA y las fotos no respondieron`);
+      toast(`¡Video listo! ${res.count} escenas${parts.length ? " (" + parts.join(", ") + ")" : ""}. Dale ▶ para verlo.`, "ok", 7000);
+      if (res.credits?.length) {
+        toast("Algunas fotos piden crédito: está guardado en cada foto de la biblioteca.", "", 6000);
+        console.info("[JCVP IA] Créditos de fotos:\n" + res.credits.join("\n"));
+      }
+    })
+    .catch((err) => {
+      if (err?.name === "AbortError") toast("Generación cancelada.", "", 4000);
+      else toast("No se pudo crear el video: " + (err?.message || err), "err", 8000);
+    })
+    .finally(() => {
+      aiJob = null;
+      box.hidden = true;
+      try { wakeLock?.release?.(); } catch { /* ignore */ }
+    });
+}
+
+/* ---------------- Música ---------------- */
+
+function openAudioPanel() {
+  setPanel("audio");
+  if (window.innerWidth <= 980) $("#app")?.classList.add("show-panel");
+}
+
+function pickPhoneMusic() {
+  const input = document.createElement("input");
+  input.type = "file";
+  // audio/* abre el selector de archivos de Android; las extensiones ayudan a algunos gestores
+  input.accept = "audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac";
+  input.style.display = "none";
+  document.body.appendChild(input);
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    input.remove();
+    if (!file) return;
+    try {
+      toast("Cargando tu música…", "");
+      const mediaId = await importAudioBlob(file, { name: file.name.replace(/\.[^.]+$/, ""), fileName: file.name, source: "Mi teléfono" });
+      const clip = addMediaClip(mediaId, "t-audio");
+      emit("project");
+      if (currentPanel !== "audio") openAudioPanel(); else renderPanel();
+      toast(clip ? "Tu música se añadió a la pista de audio." : "Tu música está en la biblioteca.", "ok");
+    } catch (err) {
+      toast("No se pudo leer ese archivo de audio. Prueba con MP3 o M4A.", "err", 6000);
+    }
+  };
+  input.click();
+}
+
+function stopPreview() {
+  if (musicState.audio) {
+    try { musicState.audio.pause(); } catch { /* ignore */ }
+  }
+  musicState.previewId = null;
+}
+
+function togglePreview(id, url) {
+  if (musicState.previewId === id) {
+    stopPreview();
+    renderPanel();
+    return;
+  }
+  stopPreview();
+  if (!musicState.audio) {
+    musicState.audio = new Audio();
+    musicState.audio.preload = "none";
+    musicState.audio.addEventListener("ended", () => { musicState.previewId = null; if (currentPanel === "audio") renderPanel(); });
+    musicState.audio.addEventListener("error", () => {
+      if (musicState.previewId) toast("No se pudo reproducir la vista previa.", "err");
+      musicState.previewId = null;
+      if (currentPanel === "audio") renderPanel();
+    });
+  }
+  musicState.audio.src = url;
+  musicState.previewId = id;
+  musicState.audio.play().catch(() => {
+    musicState.previewId = null;
+    toast("Toca de nuevo ▶ para escuchar.", "");
+    renderPanel();
+  });
+  renderPanel();
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* ignore */ }
+    ta.remove();
+    return ok;
+  }
+}
+
+async function onMusicAction(action, el) {
+  if (action === "music-search") return doMusicSearch();
+  if (action === "itunes-search") return doItunesSearch();
+  if (action === "itunes-show") { musicState.showItunes = true; renderPanel(); return; }
+  if (action === "itunes-play") {
+    const id = el.closest("[data-itunes]")?.dataset.itunes;
+    const t = musicState.itResults.find((x) => x.id === id);
+    if (t) togglePreview("it-" + t.id, t.previewUrl);
+    return;
+  }
+
+  const id = el.closest("[data-track]")?.dataset.track;
+  const track = trackIndex.get(id);
+  if (!track) return;
+
+  if (action === "music-play") { togglePreview(track.id, track.previewUrl || track.url); return; }
+
+  if (action === "music-credit") {
+    const ok = await copyText(creditText(track));
+    toast(ok ? "Crédito copiado. Pégalo en la descripción de tu video." : creditText(track), ok ? "ok" : "", 6000);
+    return;
+  }
+
+  if (action === "music-add" || action === "music-download") {
+    if (musicState.busy[track.id]) return;
+    musicState.busy[track.id] = action === "music-add" ? "add" : "download";
+    renderPanel();
+    try {
+      if (action === "music-add") {
+        toast(`Descargando "${track.title}"…`, "");
+        const mediaId = await addFreeTrack(track);
+        const clip = addMediaClip(mediaId, "t-audio");
+        emit("project");
+        toast(clip ? `"${track.title}" añadida a la pista de audio. Recuerda poner el crédito.` : "Añadida a la biblioteca.", "ok", 5000);
+      } else {
+        await downloadFreeTrack(track);
+        toast(`"${track.title}" descargada en tu teléfono.`, "ok");
+      }
+    } catch (err) {
+      toast("No se pudo " + (action === "music-add" ? "añadir" : "descargar") + " la canción: " + (err?.message || err), "err", 6000);
+    } finally {
+      delete musicState.busy[track.id];
+      if (currentPanel === "audio") renderPanel();
+    }
+  }
+}
+
+async function doMusicSearch() {
+  const q = ($("#musicQuery")?.value || "").trim();
+  musicState.term = q;
+  if (q.length < 2) { toast("Escribe al menos 2 letras (en inglés da más resultados: happy, piano…).", "err"); return; }
+  musicState.loading = true;
+  musicState.error = "";
+  renderPanel();
+  try {
+    const results = await searchFreeMusic(q);
+    results.forEach((t) => trackIndex.set(t.id, t));
+    musicState.results = results;
+    if (!results.length) musicState.error = "Sin resultados. Prueba otra palabra en inglés (happy, piano, epic, lofi).";
+  } catch (err) {
+    musicState.results = [];
+    musicState.error = err?.message || "La búsqueda no está disponible ahora.";
+  } finally {
+    musicState.loading = false;
+    renderPanel();
+  }
+}
+
+async function doItunesSearch() {
+  const q = ($("#itunesQuery")?.value || "").trim();
+  musicState.itTerm = q;
+  if (!q) return;
+  musicState.itLoading = true;
+  musicState.itError = "";
+  renderPanel();
+  try {
+    musicState.itResults = await searchITunes(q, 10);
+    if (!musicState.itResults.length) musicState.itError = "Sin resultados.";
+  } catch (err) {
+    musicState.itResults = [];
+    musicState.itError = err?.message || "iTunes no responde.";
+  } finally {
+    musicState.itLoading = false;
+    renderPanel();
+  }
 }

@@ -5,7 +5,7 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v4";
+const CACHE = "jcvp-v5"; // v5 (2026-12-07): IA con turnos/fotos libres + Música libre
 const ASSETS = [
   "./",
   "./index.html",

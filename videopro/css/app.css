@@ -797,3 +797,14 @@ input[type="color"] {
   .save-state { display: none; }
   #btnTutorial .btn-label { display: none; }
 }
+
+/* Estudio IA y Música libre (dic. 2026) */
+.ai-card .select, .ai-card .textarea { width: 100%; max-width: none; }
+.textarea {
+  background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; outline: none; color: var(--text); resize: vertical;
+}
+.textarea:focus { border-color: var(--violet); }
+.music-row .btn[disabled] { opacity: .5; }
+#aiProgress[hidden] { display: none !important; }
+.music-row .btn { padding: 6px 9px; flex: 0 0 auto; }
