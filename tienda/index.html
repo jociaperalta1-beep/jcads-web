@@ -70,6 +70,48 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "Kids Casual Hoodie",
+  "cat": "Kids 2-7",
+  "price": 13.19,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S878a90b40e684b0995ce2858d0f5ddcdB.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c31sAE05"
+ },
+ {
+  "name": "Kids Cotton Pajama Set",
+  "cat": "Kids 2-7",
+  "price": 6.83,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Saece59078ec842b383a18d14270ce002u.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3vPfAfx"
+ },
+ {
+  "name": "Wide Toe Walking Sneakers",
+  "cat": "Shoes",
+  "price": 38.28,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S537c33332683441ca49e009e314d88957.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3dV3Jlb"
+ },
+ {
+  "name": "Laptop Travel Backpack USB",
+  "cat": "Bags",
+  "price": 55.96,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S032fd69039754f9687d6c99cfafaf8e5Q.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c41nZs4N"
+ },
+ {
+  "name": "AMOLED GPS Smartwatch",
+  "cat": "Electronics",
+  "price": 33.27,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4ab0204e688e45a69fe7dd005a624410s.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3469Uiv"
+ },
+ {
+  "name": "Mini Clip Selfie Ring Light",
+  "cat": "Electronics",
+  "price": 2.6,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sda6aedd99aa54237ab161b1244f8310a6.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2xVM1h7"
+ },
+ {
   "name": "Bedside Reader Holder",
   "cat": "Home",
   "price": 14.66,
