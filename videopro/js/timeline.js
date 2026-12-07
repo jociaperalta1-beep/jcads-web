@@ -39,6 +39,7 @@ export function initTimeline(rendererInstance) {
   });
 
   el.scroll.addEventListener("scroll", () => {
+    if (el.heads) el.heads.scrollTop = el.scroll.scrollTop; // nombres de pista siguen el scroll vertical
     cancelAnimationFrame(rafRuler);
     rafRuler = requestAnimationFrame(() => renderRuler());
   }, { passive: true });
@@ -47,7 +48,7 @@ export function initTimeline(rendererInstance) {
 
 function buildHeads() {
   if (!el.heads) return;
-  el.heads.innerHTML = "";
+  el.heads.innerHTML = '<div class="tl-head-spacer"></div>';
   for (const track of store.project.tracks) {
     const head = document.createElement("div");
     head.className = "tl-head";
@@ -195,6 +196,17 @@ export function updateSelection() {
   el.content.querySelectorAll(".tl-clip").forEach((node) => {
     node.classList.toggle("selected", node.dataset.clip === store.selection?.clipId);
   });
+  // Mantener visible (en vertical) la pista del clip elegido, p. ej. Audio en el celular
+  requestAnimationFrame(() => {
+    const node = el.content.querySelector(".tl-clip.selected");
+    if (!node || el.scroll.scrollHeight <= el.scroll.clientHeight + 2) return;
+    const lane = node.closest(".tl-lane");
+    if (!lane) return;
+    const ruler = el.ruler?.offsetHeight || 0;
+    const top = lane.offsetTop, bottom = top + lane.offsetHeight;
+    if (top < el.scroll.scrollTop + ruler) el.scroll.scrollTop = Math.max(0, top - ruler);
+    else if (bottom > el.scroll.scrollTop + el.scroll.clientHeight) el.scroll.scrollTop = bottom - el.scroll.clientHeight + 4;
+  });
 }
 
 /* ---------------- Interacciones ---------------- */
@@ -210,6 +222,9 @@ function onPointerDown(e) {
   if (clipNode) {
     const found = findClip(clipNode.dataset.clip);
     if (!found) return;
+    // Táctil: un toque elige el clip (en "click"); solo el clip ya elegido se arrastra,
+    // así el dedo puede desplazar la línea de tiempo sobre los demás clips.
+    if (e.pointerType === "touch" && store.selection?.clipId !== found.clip.id) return;
     selectClip(found.clip.id);
     if (renderer?.playing) renderer.pause();
     const mode = e.target.classList.contains("l") ? "trim-l"
@@ -234,6 +249,7 @@ function onPointerDown(e) {
     el.content.setPointerCapture?.(e.pointerId);
     document.addEventListener("pointermove", onDragMove);
     document.addEventListener("pointerup", onDragUp, { once: true });
+    document.addEventListener("pointercancel", onDragUp, { once: true });
     e.preventDefault();
     return;
   }
@@ -267,7 +283,14 @@ function startScrub(time, e) {
 
 function onClickEmpty(e) {
   if (store.exporting) return;
-  if (e.target.closest?.(".tl-clip")) return;
+  const clipNode = e.target.closest?.(".tl-clip");
+  if (clipNode) {
+    if (store.selection?.clipId !== clipNode.dataset.clip && findClip(clipNode.dataset.clip)) {
+      if (renderer?.playing) renderer.pause();
+      selectClip(clipNode.dataset.clip);
+    }
+    return;
+  }
   const rect = el.content.getBoundingClientRect();
   const time = (e.clientX - rect.left) / store.zoom;
   if (renderer?.playing) renderer.pause();
@@ -334,6 +357,8 @@ function highlightDropLane(e, clip, originTrackId) {
 
 function onDragUp(e) {
   document.removeEventListener("pointermove", onDragMove);
+  document.removeEventListener("pointerup", onDragUp);
+  document.removeEventListener("pointercancel", onDragUp);
   document.body.style.cursor = "";
   if (!drag) return;
   const current = drag;
