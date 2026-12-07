@@ -16,6 +16,7 @@ import { importFiles, rehydrateMedia, addMediaClip, freeStart } from "./media.js
 import { Renderer } from "./renderer.js";
 import { initTimeline } from "./timeline.js";
 import { initInspector } from "./inspector.js";
+import { initClipBar } from "./clipbar.js";
 import { initPanels } from "./panels.js";
 import { initPremium, openPremiumModal, updateRibbon } from "./premium.js";
 import { formatVideoEmbedUrl, getMonetization, refreshEditorAd } from "./monetization.js";
@@ -36,6 +37,7 @@ async function boot() {
   bindModal();
   initTimeline(renderer);
   initInspector(renderer);
+  initClipBar(renderer);
   initPanels();
   initPremium();
   initLicense();          // plan solo desde una licencia verificada con el servidor
@@ -229,8 +231,12 @@ function bindUI() {
   });
   on("time", () => updateTimeReadout());
   on("selection", (sel) => {
-    if (sel) {
+    // En el celular, la barra rápida del clip aparece sola; Propiedades se abre con su botón.
+    if (sel && !window.matchMedia("(max-width: 640px)").matches) {
       $("#app")?.classList.add("show-inspector");
+    }
+    if (!sel && window.matchMedia("(max-width: 640px)").matches) {
+      $("#app")?.classList.remove("show-inspector");
     }
   });
 

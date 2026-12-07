@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { uid, emit, store, snapshot, touch, addClip, removeClip, allClips, fmtDur, clamp } from "./core.js";
+import { autoFitNewAudio } from "./clipbar.js";
 import { saveMediaRecord, getAllMediaRecords, deleteMediaRecord } from "./storage.js";
 
 const byExt = (name = "") => {
@@ -334,6 +335,10 @@ export function addMediaClip(mediaId, trackId, opts = {}) {
   snapshot("Añadir clip");
   const added = addClip(trackId, clip);
   if (added) {
+    if (added.kind === "audio" && opts.autoFit !== false) {
+      const msg = autoFitNewAudio(added);
+      if (msg) setTimeout(() => emit("notify", { msg, type: "ok" }), 400);
+    }
     store.selection = { clipId: added.id, trackId };
     emit("selection", store.selection);
   }

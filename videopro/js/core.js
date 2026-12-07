@@ -465,3 +465,95 @@ export function cssFilter(filter = {}) {
   if (f.blur) parts.push(`blur(${f.blur}px)`);
   return parts.join(" ");
 }
+
+/* ---------------- Ajuste automático (largo de clips) ---------------- */
+const VISUAL_TRACKS = ["t-video", "t-overlay"];
+
+/** Final del contenido de unas pistas (sin contar un clip). */
+export function contentEnd(trackIds, excludeClipId = null, project = store.project) {
+  let end = 0;
+  if (!project) return 0;
+  for (const track of project.tracks) {
+    if (trackIds && !trackIds.includes(track.id)) continue;
+    for (const clip of track.clips) {
+      if (clip.id === excludeClipId) continue;
+      end = Math.max(end, clip.start + clip.duration);
+    }
+  }
+  return end;
+}
+export const visualEnd = (excludeId) => contentEnd(VISUAL_TRACKS, excludeId);
+export const audioEnd = (excludeId) => contentEnd(["t-audio"], excludeId);
+
+/** Clip de otra pista que más se cruza con este (el de "arriba/abajo"). */
+export function overlappingClip(clipId) {
+  const found = findClip(clipId);
+  if (!found) return null;
+  const a = found.clip;
+  let best = null, bestOv = 0;
+  for (const { clip, track } of allClips()) {
+    if (track.id === found.track.id || clip.id === a.id) continue;
+    const ov = Math.min(a.start + a.duration, clip.start + clip.duration) - Math.max(a.start, clip.start);
+    if (ov > bestOv + 0.001) { bestOv = ov; best = { clip, track }; }
+  }
+  return best;
+}
+
+/** Inicio del siguiente clip en la misma pista (para no encimar). */
+export function nextClipStart(clipId) {
+  const found = findClip(clipId);
+  if (!found) return Infinity;
+  let next = Infinity;
+  for (const c of found.track.clips) {
+    if (c.id !== clipId && c.start >= found.clip.start + 0.01) next = Math.min(next, c.start);
+  }
+  return next;
+}
+
+/**
+ * Cambia el final de un clip para que termine en `end` (sin pasar el largo del archivo
+ * ni encimar el siguiente clip de su pista). Devuelve { ok, end, limited, reason }.
+ */
+export function setClipEnd(clipId, end, { fadeOutOnTrim = false } = {}) {
+  const found = findClip(clipId);
+  if (!found) return { ok: false, reason: "no-clip" };
+  const clip = found.clip;
+  let dur = end - clip.start;
+  if (dur < 0.15) return { ok: false, reason: "starts-after" };
+  let limited = "";
+  const maxDur = maxClipDuration(clip);
+  if (dur > maxDur + 0.001) { dur = maxDur; limited = "media"; }
+  const next = nextClipStart(clipId);
+  if (clip.start + dur > next + 0.001) { dur = next - clip.start; limited = "next"; }
+  if (dur < 0.15) return { ok: false, reason: "no-room" };
+  const shorter = dur < clip.duration - 0.05;
+  clip.duration = round(dur, 3);
+  if (fadeOutOnTrim && shorter && clip.kind === "audio") {
+    clip.fadeOut = Math.max(clip.fadeOut || 0, Math.min(1, clip.duration / 3));
+  }
+  return { ok: true, end: clip.start + clip.duration, limited };
+}
+
+/** Recorta el inicio de un clip hasta `time` (el clip empieza ahí y pierde lo de antes). */
+export function trimStartTo(clipId, time) {
+  const found = findClip(clipId);
+  if (!found) return false;
+  const clip = found.clip;
+  const end = clip.start + clip.duration;
+  if (time <= clip.start + 0.05 || time >= end - 0.1) return false;
+  const delta = time - clip.start;
+  clip.in = round((clip.in || 0) + delta * (clip.speed || 1), 3);
+  clip.start = round(time, 3);
+  clip.duration = round(end - time, 3);
+  return true;
+}
+
+/** Recorta el final de un clip hasta `time`. */
+export function trimEndTo(clipId, time) {
+  const found = findClip(clipId);
+  if (!found) return false;
+  const clip = found.clip;
+  if (time <= clip.start + 0.1 || time >= clip.start + clip.duration - 0.05) return false;
+  clip.duration = round(time - clip.start, 3);
+  return true;
+}

@@ -5,7 +5,8 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v6"; // v6 (2026-12-07): diseño para celular (Propiedades como hoja inferior, línea de tiempo desplazable)
+const CACHE = "jcvp-v7"; // v7 (2026-12-07): barra rápida del clip (Ajustar automático, Cortar, Recortar hasta aquí, Mover), mover con pulsación larga
+// v6 (2026-12-07): diseño para celular (Propiedades como hoja inferior, línea de tiempo desplazable)
 // v5 (2026-12-07): IA con turnos/fotos libres + Música libre
 const ASSETS = [
   "./",
@@ -21,6 +22,7 @@ const ASSETS = [
   "./js/renderer.js",
   "./js/timeline.js",
   "./js/inspector.js",
+  "./js/clipbar.js",
   "./js/panels.js",
   "./js/premium.js",
   "./js/license.js",

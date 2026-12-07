@@ -213,7 +213,12 @@ export function updateSelection() {
 function bindTimelineEvents() {
   el.content.addEventListener("pointerdown", onPointerDown);
   el.content.addEventListener("click", onClickEmpty);
+  el.content.addEventListener("touchmove", blockTouchScroll, { passive: false });
+  el.content.addEventListener("contextmenu", (ev) => { if (ev.target.closest?.(".tl-clip")) ev.preventDefault(); });
 }
+
+let longPress = null;
+const LONG_PRESS_MS = 300;
 
 function onPointerDown(e) {
   if (e.button !== 0) return;
@@ -222,34 +227,14 @@ function onPointerDown(e) {
   if (clipNode) {
     const found = findClip(clipNode.dataset.clip);
     if (!found) return;
-    // Táctil: un toque elige el clip (en "click"); solo el clip ya elegido se arrastra,
-    // así el dedo puede desplazar la línea de tiempo sobre los demás clips.
-    if (e.pointerType === "touch" && store.selection?.clipId !== found.clip.id) return;
-    selectClip(found.clip.id);
-    if (renderer?.playing) renderer.pause();
-    const mode = e.target.classList.contains("l") ? "trim-l"
-      : e.target.classList.contains("r") ? "trim-r"
-      : "move";
-    drag = {
-      mode,
-      clipId: found.clip.id,
-      originTrack: found.track.id,
-      startX: e.clientX,
-      startY: e.clientY,
-      pps: store.zoom,
-      orig: {
-        start: found.clip.start,
-        duration: found.clip.duration,
-        in: found.clip.in || 0,
-        speed: found.clip.speed || 1,
-      },
-      moved: false,
-      pointerId: e.pointerId,
-    };
-    el.content.setPointerCapture?.(e.pointerId);
-    document.addEventListener("pointermove", onDragMove);
-    document.addEventListener("pointerup", onDragUp, { once: true });
-    document.addEventListener("pointercancel", onDragUp, { once: true });
+    // Táctil: un toque elige el clip (en "click"). Para mover: mantener el dedo ~0,3 s
+    // sobre cualquier clip, o arrastrar el clip ya elegido. Deslizar rápido sobre otros
+    // clips sigue desplazando la línea de tiempo.
+    if (e.pointerType === "touch" && store.selection?.clipId !== found.clip.id) {
+      startLongPress(e, found);
+      return;
+    }
+    beginDrag(e, found, e.target);
     e.preventDefault();
     return;
   }
@@ -271,6 +256,94 @@ function onPointerDown(e) {
   }
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
+}
+
+function beginDrag(e, found, target, { immediate = false } = {}) {
+  selectClip(found.clip.id);
+  if (renderer?.playing) renderer.pause();
+  const mode = target?.classList?.contains("l") ? "trim-l"
+    : target?.classList?.contains("r") ? "trim-r"
+    : "move";
+  drag = {
+    mode,
+    clipId: found.clip.id,
+    originTrack: found.track.id,
+    startX: e.clientX,
+    startY: e.clientY,
+    pps: store.zoom,
+    touch: e.pointerType === "touch",
+    orig: {
+      start: found.clip.start,
+      duration: found.clip.duration,
+      in: found.clip.in || 0,
+      speed: found.clip.speed || 1,
+    },
+    moved: false,
+    pointerId: e.pointerId,
+  };
+  if (immediate) markDragging(true); // pulsación larga: el clip "se levanta" y ya se puede arrastrar
+  try { el.content.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+  document.addEventListener("pointermove", onDragMove);
+  document.addEventListener("pointerup", onDragUp, { once: true });
+  document.addEventListener("pointercancel", onDragUp, { once: true });
+}
+
+function startLongPress(e, found) {
+  cancelLongPress();
+  const lp = {
+    pointerId: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY,
+    clipId: found.clip.id, target: e.target, fired: false,
+  };
+  lp.timer = setTimeout(() => {
+    const f = findClip(lp.clipId);
+    if (!f || longPress !== lp) return;
+    lp.fired = true;
+    try { navigator.vibrate?.(18); } catch { /* ignore */ }
+    beginDrag({ clientX: lp.lastX, clientY: lp.lastY, pointerId: lp.pointerId, pointerType: "touch" }, f, null, { immediate: true });
+    longPress = null;
+  }, LONG_PRESS_MS);
+  lp.onMove = (ev) => {
+    if (ev.pointerId !== lp.pointerId) return;
+    lp.lastX = ev.clientX; lp.lastY = ev.clientY;
+    if (Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 10) cancelLongPress(); // es un desplazamiento
+  };
+  lp.onEnd = () => cancelLongPress();
+  document.addEventListener("pointermove", lp.onMove);
+  document.addEventListener("pointerup", lp.onEnd);
+  document.addEventListener("pointercancel", lp.onEnd);
+  longPress = lp;
+}
+
+function cancelLongPress() {
+  if (!longPress) return;
+  clearTimeout(longPress.timer);
+  document.removeEventListener("pointermove", longPress.onMove);
+  document.removeEventListener("pointerup", longPress.onEnd);
+  document.removeEventListener("pointercancel", longPress.onEnd);
+  longPress = null;
+}
+
+function markDragging(on) {
+  el.content.classList.toggle("dragging", on);
+  const node = drag && el.content.querySelector(`.tl-clip[data-clip="${CSS.escape(drag.clipId)}"]`);
+  if (node) node.classList.toggle("dragging", on);
+  document.body.style.cursor = on ? (drag?.mode === "move" ? "grabbing" : "ew-resize") : "";
+}
+
+/** Mientras se arrastra un clip con el dedo, el navegador no debe desplazar la línea de tiempo. */
+function blockTouchScroll(ev) {
+  if (drag && drag.touch && ev.cancelable) ev.preventDefault();
+}
+
+/** Imanes: el inicio o el final del clip se pegan a 0, al cursor y a los bordes de otros clips. */
+function snapMove(start, clip, pps, px) {
+  const s = snapTime(start, clip.id, px, pps);
+  const endRaw = start + clip.duration;
+  const e = snapTime(endRaw, clip.id, px, pps);
+  const ds = Math.abs(s - start), de = Math.abs(e - endRaw);
+  if (s !== start && (e === endRaw || ds <= de)) return s;
+  if (e !== endRaw) return e - clip.duration;
+  return start;
 }
 
 function startScrub(time, e) {
@@ -307,8 +380,10 @@ function onDragMove(e) {
     if (Math.abs(dxPx) < 3 && Math.abs(dyPx) < 3) return;
     snapshot("Ajustar clip");
     drag.moved = true;
-    document.body.style.cursor = drag.mode === "move" ? "grabbing" : "ew-resize";
+    markDragging(true);
   }
+  if (drag.touch && e.cancelable) e.preventDefault();
+  const snapPx = drag.touch ? 14 : 7;
 
   const clip = found.clip;
   const pps = drag.pps;
@@ -316,14 +391,14 @@ function onDragMove(e) {
 
   if (drag.mode === "move") {
     let start = Math.max(0, drag.orig.start + dx);
-    start = snapTime(start, clip.id, 7, pps);
+    start = snapMove(start, clip, pps, snapPx);
     clip.start = round(Math.max(0, start), 3);
     highlightDropLane(e, clip, drag.originTrack);
   } else if (drag.mode === "trim-l") {
     const maxStart = drag.orig.start + drag.orig.duration - 0.15;
     const minStartByMedia = drag.orig.start - (drag.orig.in || 0) / (clip.speed || 1);
     let start = clamp(drag.orig.start + dx, Math.max(0, minStartByMedia), maxStart);
-    start = snapTime(start, clip.id, 7, pps);
+    start = snapTime(start, clip.id, snapPx, pps);
     start = clamp(start, Math.max(0, minStartByMedia), maxStart);
     const delta = start - drag.orig.start;
     clip.start = round(start, 3);
@@ -335,7 +410,7 @@ function onDragMove(e) {
       ? Math.max(0.1, ((md?.duration || clip.duration) - (drag.orig.in || 0)) / (clip.speed || 1))
       : 3600;
     let end = drag.orig.start + drag.orig.duration + dx;
-    end = snapTime(end, clip.id, 7, pps);
+    end = snapTime(end, clip.id, snapPx, pps);
     clip.duration = round(clamp(end - drag.orig.start, 0.1, maxDur), 3);
   }
 
@@ -359,14 +434,14 @@ function onDragUp(e) {
   document.removeEventListener("pointermove", onDragMove);
   document.removeEventListener("pointerup", onDragUp);
   document.removeEventListener("pointercancel", onDragUp);
-  document.body.style.cursor = "";
-  if (!drag) return;
+  if (!drag) { document.body.style.cursor = ""; return; }
+  markDragging(false);
   const current = drag;
   drag = null;
 
   const candidates = document.elementsFromPoint(e.clientX, e.clientY);
   const lane = candidates.find((n) => n.classList?.contains("tl-lane"));
-  if (current.mode === "move" && lane && lane.dataset.track !== current.originTrackId) {
+  if (current.mode === "move" && lane && lane.dataset.track !== current.originTrack) {
     const found = findClip(current.clipId);
     if (found) {
       const defAccepts = { "t-video": ["video", "image"], "t-overlay": ["video", "image"], "t-audio": ["audio"], "t-text": ["text"] };

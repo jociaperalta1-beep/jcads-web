@@ -494,7 +494,12 @@ export class Renderer {
       if (!el) continue;
       const media = store.media.get(clip.mediaId);
       const speed = clamp(clip.speed || 1, 0.25, 4);
-      el.volume = clamp(clip.volume ?? 1, 0, 1);
+      // Volumen con fundidos de entrada/salida (p. ej. música ajustada al video)
+      let vol = clamp(clip.volume ?? 1, 0, 1);
+      const tLocal = time - clip.start;
+      if ((clip.fadeIn || 0) > 0) vol *= clamp(tLocal / clip.fadeIn, 0, 1);
+      if ((clip.fadeOut || 0) > 0) vol *= clamp((clip.duration - tLocal) / clip.fadeOut, 0, 1);
+      el.volume = clamp(vol, 0, 1);
       el.playbackRate = speed;
 
       const local = time - clip.start;
