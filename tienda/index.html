@@ -213,8 +213,10 @@ var inapp=matchMedia("(display-mode: standalone)").matches||navigator.standalone
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e});
 a.addEventListener("click",function(e){e.preventDefault();if(inapp)return;
-if(ev){ev.prompt();ev.userChoice.then(function(){ev=null})}
-else{if(!ios){m.querySelector("div").innerHTML='<b>Add Smart Little Finds to your phone</b><br>1. Tap the menu <b>&#8942;</b> at the top of Chrome.<br>2. Choose <b>Add to Home screen</b> or <b>Install app</b>.<br>3. Tap <b>Install</b>. Done!<button id="iosok">Got it</button>'}m.style.display="flex"}});
+var st=ios?'1. Open this page in <b>Safari</b>.<br>2. Tap the Share button <b>&#8679;</b>.<br>3. Choose <b>Add to Home Screen</b> and tap <b>Add</b>.':'1. Open this page in <b>Chrome</b> (not inside Facebook or another app).<br>2. Tap the menu <b>&#8942;</b> at the top.<br>3. Choose <b>Add to Home screen</b> or <b>Install app</b>.';
+m.querySelector("div").innerHTML='<b>Get the Smart Little Finds app</b><br>'+(ev?'<button id="instnow">Install now</button><br><small>Or do it by hand:</small><br>':'')+st+'<button id="iosok">Got it</button>';
+m.style.display="flex";
+var b=document.getElementById("instnow");if(b)b.onclick=function(){try{ev.prompt();ev.userChoice.then(function(r){ev=null;m.style.display="none"}).catch(function(){})}catch(x){}};});
 m.addEventListener("click",function(e){if(e.target===m||e.target.id==="iosok")m.style.display="none"});
 addEventListener("appinstalled",function(){a.textContent="App installed \u2713"});})();
 </script>
