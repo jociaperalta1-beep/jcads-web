@@ -444,7 +444,7 @@ function onDragUp(e) {
   if (current.mode === "move" && lane && lane.dataset.track !== current.originTrack) {
     const found = findClip(current.clipId);
     if (found) {
-      const defAccepts = { "t-video": ["video", "image"], "t-overlay": ["video", "image"], "t-audio": ["audio"], "t-text": ["text"] };
+      const defAccepts = { "t-video": ["video", "image"], "t-overlay": ["video", "image"], "t-audio": ["audio"], "t-voice": ["audio"], "t-text": ["text"] };
       if (defAccepts[lane.dataset.track]?.includes(found.clip.kind)) {
         moveClipToTrack(current.clipId, lane.dataset.track);
       }

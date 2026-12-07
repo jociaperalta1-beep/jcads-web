@@ -5,7 +5,7 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v7"; // v7 (2026-12-07): barra rápida del clip (Ajustar automático, Cortar, Recortar hasta aquí, Mover), mover con pulsación larga
+const CACHE = "jcvp-v8"; // v8 (2026-12-07): voz en off REAL (MP3 del servidor /videopro/tts) en videos IA y en "Añadir voz al video", pista Voz, ducking de música
 // v6 (2026-12-07): diseño para celular (Propiedades como hoja inferior, línea de tiempo desplazable)
 // v5 (2026-12-07): IA con turnos/fotos libres + Música libre
 const ASSETS = [
@@ -29,6 +29,7 @@ const ASSETS = [
   "./js/monetization.js",
   "./js/exporter.js",
   "./js/ai.js",
+  "./js/voice.js",
   "./js/music.js",
   "./js/main.js",
   "./assets/icon.svg",

@@ -455,7 +455,7 @@ export class Renderer {
   syncMedia(time, isPlaying) {
     if (!store.project) return;
     const activeClips = [];
-    for (const trackId of ["t-video", "t-overlay", "t-audio"]) {
+    for (const trackId of ["t-video", "t-overlay", "t-voice", "t-audio"]) {
       const track = store.project.tracks.find((t) => t.id === trackId);
       if (!track) continue;
       for (const clip of track.clips) {
@@ -489,6 +489,12 @@ export class Renderer {
       if (!activeIds.has(clipId) && !el.paused) el.pause();
     }
 
+    // Ducking: mientras habla la voz en off, la música (pista Audio) baja al 30 %
+    const voiceTrack = store.project.tracks.find((t) => t.id === "t-voice");
+    const voiceSpeaking = !!voiceTrack?.clips.some((c) => !c.hidden && (c.volume ?? 1) > 0
+      && time >= c.start - 0.15 && time < c.start + c.duration + 0.15);
+    const musicIds = new Set((store.project.tracks.find((t) => t.id === "t-audio")?.clips || []).map((c) => c.id));
+
     for (const clip of activeClips) {
       const el = this.ensureElement(clip);
       if (!el) continue;
@@ -499,6 +505,7 @@ export class Renderer {
       const tLocal = time - clip.start;
       if ((clip.fadeIn || 0) > 0) vol *= clamp(tLocal / clip.fadeIn, 0, 1);
       if ((clip.fadeOut || 0) > 0) vol *= clamp((clip.duration - tLocal) / clip.fadeOut, 0, 1);
+      if (voiceSpeaking && musicIds.has(clip.id)) vol *= 0.3;
       el.volume = clamp(vol, 0, 1);
       el.playbackRate = speed;
 

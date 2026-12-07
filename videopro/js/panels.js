@@ -9,6 +9,7 @@ import {
 } from "./core.js";
 import { addMediaClip, removeMedia, mediaLabel, importAudioBlob } from "./media.js";
 import { generateAIVideo, estimateSeconds } from "./ai.js";
+import { voiceOptionsHTML, savedVoice, rememberVoice, addVoiceToProject, previewVoice, warmUpTTS } from "./voice.js";
 import {
   FREE_LIBRARY, addFreeTrack, downloadFreeTrack, searchFreeMusic, searchITunes,
   creditText, needsCredit, fmtSeconds,
@@ -286,8 +287,6 @@ function effectsPanelHTML() {
 function aiPanelHTML() {
   const quota = checkAIQuota();
   const reward = rewardActive();
-  const voices = typeof window !== "undefined" && window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  const esVoices = voices.filter((v) => String(v.lang || "").toLowerCase().startsWith("es"));
 
   return `
     <div style="margin-bottom:12px; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:space-between;">
@@ -330,6 +329,17 @@ function aiPanelHTML() {
           <option value="ai">Solo imágenes IA (lento: ≈1 min por escena)</option>
         </select>
       </div>
+      <div class="field-row" style="margin-top:8px">
+        <label>Voz en off</label>
+        <select class="select" id="panelAiVoiceOn">
+          <option value="1" selected>Sí, con voz real (recomendado)</option>
+          <option value="0">No, solo subtítulos</option>
+        </select>
+      </div>
+      <div class="field-row" style="margin-top:8px">
+        <label>Voz del narrador</label>
+        <select class="select" id="panelAiVoice">${voiceOptionsHTML()}</select>
+      </div>
       <div class="quota-badge" style="margin-top:8px">
         Usos de IA hoy: <strong>${quota.unlimited ? "Ilimitados (Premium/Pro)" : `${quota.remaining} de ${quota.limit} disponibles`}</strong>
       </div>
@@ -346,7 +356,7 @@ function aiPanelHTML() {
     <!-- Voiceover Card -->
     <div class="ai-card" style="margin-bottom:14px;">
       <h3>🎙️ Guiones y Voz en Off con IA</h3>
-      <p>Convierte texto en voz natural hablada mediante Web Speech API.</p>
+      <p>Convierte texto en voz natural (MP3 real) que queda grabada en el video exportado.</p>
       <div class="field-row" style="margin-top:8px">
         <label>Texto a narrar</label>
         <textarea class="textarea" id="panelVoiceText" rows="3" placeholder="Escribe el texto para la voz en off..."></textarea>
@@ -354,13 +364,14 @@ function aiPanelHTML() {
       <div class="field-row" style="margin-top:8px">
         <label>Voz</label>
         <select class="select" id="panelVoiceSelect">
-          ${esVoices.length ? esVoices.map((v) => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join("") : `<option value="">Voz predeterminada del sistema</option>`}
+          ${voiceOptionsHTML()}
         </select>
       </div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn ghost" data-action="panel-voice-speak" style="flex:1">Escuchar voz</button>
-        <button class="btn primary" data-action="panel-voice-add" style="flex:1">Añadir al vídeo</button>
+        <button class="btn primary" data-action="panel-voice-add" style="flex:1">Añadir voz al video</button>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="panelVoiceSubs" checked> Añadir también el subtítulo</label>
     </div>
   `;
 }
@@ -369,8 +380,6 @@ function aiPanelHTML() {
 export function openAiStudioModal() {
   const quota = checkAIQuota();
   const reward = rewardActive();
-  const voices = typeof window !== "undefined" && window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  const esVoices = voices.filter((v) => String(v.lang || "").toLowerCase().startsWith("es"));
 
   openModal(`
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -422,6 +431,17 @@ export function openAiStudioModal() {
           <option value="ai">Solo imágenes IA (lento: ≈1 min por escena)</option>
             </select>
           </div>
+          <div class="field-row" style="margin-top:8px">
+            <label>Voz en off</label>
+            <select class="select" id="modalAiVoiceOn">
+              <option value="1" selected>Sí, con voz real (recomendado)</option>
+              <option value="0">No, solo subtítulos</option>
+            </select>
+          </div>
+          <div class="field-row" style="margin-top:8px">
+            <label>Voz del narrador</label>
+            <select class="select" id="modalAiVoice">${voiceOptionsHTML()}</select>
+          </div>
           <p class="mini-help" style="margin-top:6px">La IA gratuita crea 1 imagen cada 45 segundos. Si está ocupada, la escena se completa con una foto libre (Wikimedia/Openverse) para que el video siempre se termine.</p>
           <div class="quota-badge" style="margin-top:10px">
             Usos de IA hoy: <strong>${quota.unlimited ? "Ilimitados (Premium/Pro)" : `${quota.remaining} de ${quota.limit} disponibles`}</strong>
@@ -447,7 +467,7 @@ export function openAiStudioModal() {
       <div class="ai-tab-pane" data-pane="voice" style="display:none;">
         <div class="ai-card">
           <h3>Guiones y Voz en Off con IA</h3>
-          <p>Escribe tu guion o usa la síntesis de voz natural Web Speech API.</p>
+          <p>Escribe tu guion: se crea una voz natural (MP3 real) que se añade a la pista <b>Voz</b> y suena en el video exportado.</p>
           <div class="field-row" style="margin-top:10px">
             <label>Texto a narrar</label>
             <textarea class="textarea" id="modalVoiceText" rows="3" placeholder="Escribe el mensaje para la voz en off del video..."></textarea>
@@ -455,13 +475,14 @@ export function openAiStudioModal() {
           <div class="field-row" style="margin-top:8px">
             <label>Voz</label>
             <select class="select" id="modalVoiceSelect">
-              ${esVoices.length ? esVoices.map((v) => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join("") : `<option value="">Voz predeterminada</option>`}
+              ${voiceOptionsHTML()}
             </select>
           </div>
           <div style="display:flex; gap:8px; margin-top:10px;">
             <button class="btn ghost" id="modalVoiceSpeakBtn" style="flex:1">Escuchar voz</button>
             <button class="btn primary" id="modalVoiceAddBtn" style="flex:1">Añadir voz al video</button>
           </div>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="modalVoiceSubs" checked> Añadir también el subtítulo</label>
         </div>
       </div>
     </div>
@@ -500,31 +521,66 @@ export function openAiStudioModal() {
       const scenes = Number($("#modalAiScenes")?.value || 4);
       const style = $("#modalAiStyle")?.value || "cinematico";
       const imageMode = $("#modalAiMode")?.value || "auto";
+      const voiceover = $("#modalAiVoiceOn")?.value !== "0";
+      const voice = $("#modalAiVoice")?.value || savedVoice();
       if (!idea) { toast("Escribe una idea para el video.", "err"); return; }
+      rememberVoice(voice);
       closeModal(true);
-      runAIVideo({ idea, scenes, style, imageMode });
+      runAIVideo({ idea, scenes, style, imageMode, voiceover, voice });
     }
   });
 
   $("#modalVoiceSpeakBtn")?.addEventListener("click", () => {
-    const text = $("#modalVoiceText")?.value.trim();
-    if (!text) { toast("Escribe un texto.", "err"); return; }
-    if (window.speechSynthesis) {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "es-ES";
-      window.speechSynthesis.speak(utter);
-      toast("Reproduciendo voz en off...", "");
-    }
+    speakWithServer($("#modalVoiceText")?.value, $("#modalVoiceSelect")?.value, $("#modalVoiceSpeakBtn"));
   });
 
-  $("#modalVoiceAddBtn")?.addEventListener("click", () => {
-    const text = $("#modalVoiceText")?.value.trim();
-    if (!text) { toast("Escribe un texto.", "err"); return; }
-    const clip = createTextClip({ content: text, start: store.time, duration: 4 });
-    addClip("t-text", clip);
-    toast("Narración añadida como texto y subtítulo.", "ok");
-    closeModal(true);
+  $("#modalVoiceAddBtn")?.addEventListener("click", async () => {
+    const ok = await addVoiceFromUI($("#modalVoiceText")?.value, $("#modalVoiceSelect")?.value,
+      $("#modalVoiceSubs")?.checked !== false, $("#modalVoiceAddBtn"));
+    if (ok) closeModal(true);
   });
+}
+
+/* ---------------- Voz real (MP3 del servidor) ---------------- */
+async function speakWithServer(text, voice, btn) {
+  text = String(text || "").trim();
+  if (!text) { toast("Escribe un texto.", "err"); return; }
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = "Creando voz…"; }
+  try {
+    rememberVoice(voice);
+    await previewVoice(text, voice || savedVoice());
+    toast("Reproduciendo la voz…", "");
+  } catch (err) {
+    console.warn("[JCVP voz]", err);
+    toast("No se pudo crear la voz, probá de nuevo. " + (err?.message ? "(" + err.message + ")" : ""), "err", 6000);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
+let voiceBusy = false;
+async function addVoiceFromUI(text, voice, subtitles, btn) {
+  text = String(text || "").trim();
+  if (!text) { toast("Escribe un texto.", "err"); return false; }
+  if (voiceBusy) { toast("Ya estoy creando una voz, esperá un momento.", ""); return false; }
+  voiceBusy = true;
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = "Creando voz…"; }
+  toast("Creando la voz en off… (puede tardar unos segundos)", "", 4000);
+  try {
+    rememberVoice(voice);
+    const res = await addVoiceToProject(text, { voice: voice || savedVoice(), start: store.time, subtitles });
+    toast(`Voz añadida a la pista Voz${subtitles ? " con subtítulo" : ""} (${fmtTime(res.start)} → ${fmtTime(res.end)}). Dale ▶ para escucharla.`, "ok", 6000);
+    return true;
+  } catch (err) {
+    console.warn("[JCVP voz]", err);
+    toast("No se pudo crear la voz, probá de nuevo. " + (err?.message ? "(" + err.message + ")" : ""), "err", 7000);
+    return false;
+  } finally {
+    voiceBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
 }
 
 function onPanelClick(e) {
@@ -542,8 +598,11 @@ function onPanelClick(e) {
     const scenes = Number($("#panelAiScenes")?.value || 4);
     const style = $("#panelAiStyle")?.value || "cinematico";
     const imageMode = $("#panelAiMode")?.value || "auto";
+    const voiceover = $("#panelAiVoiceOn")?.value !== "0";
+    const voice = $("#panelAiVoice")?.value || savedVoice();
     if (!idea) { toast("Escribe una idea para el video.", "err"); return; }
-    runAIVideo({ idea, scenes, style, imageMode });
+    rememberVoice(voice);
+    runAIVideo({ idea, scenes, style, imageMode, voiceover, voice });
     return;
   }
 
@@ -564,34 +623,13 @@ function onPanelClick(e) {
   }
 
   if (action === "panel-voice-speak") {
-    const text = $("#panelVoiceText")?.value.trim();
-    if (!text) { toast("Escribe un texto.", "err"); return; }
-    if (window.speechSynthesis) {
-      const utter = new SpeechSynthesisUtterance(text);
-      const voiceURI = $("#panelVoiceSelect")?.value;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const v = voices.find(v => v.voiceURI === voiceURI);
-      if (v) utter.voice = v;
-      utter.lang = "es-ES";
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
-      toast("Reproduciendo voz en off...", "");
-    }
+    speakWithServer($("#panelVoiceText")?.value, $("#panelVoiceSelect")?.value, actionEl);
     return;
   }
 
   if (action === "panel-voice-add") {
-    const text = $("#panelVoiceText")?.value.trim();
-    if (!text) { toast("Escribe un texto.", "err"); return; }
-    const voiceURI = $("#panelVoiceSelect")?.value;
-    snapshot("Añadir voz IA");
-    const duration = Math.max(2, Math.min(30, text.split(/\s+/).length * 0.45));
-    const clip = createTextClip({ content: text, start: store.time, duration });
-    clip.name = `Voz IA · ${text.slice(0, 20)}`;
-    clip.voiceover = { text, voiceURI, rate: 1, pitch: 1 };
-    addClip("t-text", clip);
-    emit("project");
-    toast("Narración y subtítulos añadidos a la línea de tiempo.", "ok");
+    addVoiceFromUI($("#panelVoiceText")?.value, $("#panelVoiceSelect")?.value,
+      $("#panelVoiceSubs")?.checked !== false, actionEl);
     return;
   }
 
@@ -763,7 +801,7 @@ function progressBox() {
   return box;
 }
 
-function runAIVideo({ idea, scenes, style, imageMode }) {
+function runAIVideo({ idea, scenes, style, imageMode, voiceover = true, voice = savedVoice() }) {
   if (aiJob) {
     toast("Ya hay un video con IA en preparación. Espera a que termine o cancélalo.", "err", 5000);
     return;
@@ -787,13 +825,20 @@ function runAIVideo({ idea, scenes, style, imageMode }) {
   let wakeLock = null;
   try { navigator.wakeLock?.request("screen").then((l) => { wakeLock = l; }).catch(() => {}); } catch { /* ignore */ }
 
-  generateAIVideo({ idea, scenes, style, imageMode, signal: controller.signal, onProgress: setP })
+  if (voiceover) warmUpTTS();
+  generateAIVideo({ idea, scenes, style, imageMode, voiceover, voice, signal: controller.signal, onProgress: setP })
     .then((res) => {
       const parts = [];
       if (res.aiImages) parts.push(`${res.aiImages} con IA`);
       if (res.freePhotos) parts.push(`${res.freePhotos} con fotos libres`);
       if (res.colorBackgrounds) parts.push(`${res.colorBackgrounds} con fondo de color porque la IA y las fotos no respondieron`);
-      toast(`¡Video listo! ${res.count} escenas${parts.length ? " (" + parts.join(", ") + ")" : ""}. Dale ▶ para verlo.`, "ok", 7000);
+      const voiceTxt = res.voiceClips ? ` con voz en off (${res.voiceClips} ${res.voiceClips === 1 ? "parte" : "partes"})` : "";
+      toast(`¡Video listo! ${res.count} escenas${voiceTxt}${parts.length ? " (" + parts.join(", ") + ")" : ""}. Dale ▶ para verlo.`, "ok", 7000);
+      if (res.voiceRequested && res.voiceFailed === -1) {
+        toast("No se pudo crear la voz, probá de nuevo. El video quedó con subtítulos; podés añadir la voz desde Herramientas IA → Añadir voz al video.", "err", 10000);
+      } else if (res.voiceRequested && res.voiceFailed > 0) {
+        toast(`La voz no se pudo crear en ${res.voiceFailed} escena(s); esas quedaron solo con subtítulo.`, "", 8000);
+      }
       if (res.credits?.length) {
         toast("Algunas fotos piden crédito: está guardado en cada foto de la biblioteca.", "", 6000);
         console.info("[JCVP IA] Créditos de fotos:\n" + res.credits.join("\n"));

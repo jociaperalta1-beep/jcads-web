@@ -143,6 +143,7 @@ export const TRACK_DEFS = [
   { id: "t-overlay", kind: "overlay", name: "Superposición", accepts: ["video", "image"] },
   { id: "t-video", kind: "video", name: "Video principal", accepts: ["video", "image"] },
   { id: "t-text", kind: "text", name: "Textos", accepts: ["text"] },
+  { id: "t-voice", kind: "audio", name: "Voz", accepts: ["audio"] },
   { id: "t-audio", kind: "audio", name: "Audio", accepts: ["audio"] },
 ];
 

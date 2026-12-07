@@ -15,6 +15,7 @@ import {
   touch, emit, DEFAULT_FILTER, DEFAULT_TRANSFORM,
 } from "./core.js";
 import { importImageBlob } from "./media.js";
+import { createVoiceMedia, addVoiceClipFromMedia, warmUpTTS, DEFAULT_VOICE } from "./voice.js";
 
 const IMAGE_API = "https://image.pollinations.ai/prompt/";
 const TEXT_API = "https://text.pollinations.ai/";
@@ -367,7 +368,8 @@ async function gradientImage(dims, index) {
  * @param {(p:{phase:string,pct:number,message:string})=>void} opts.onProgress
  */
 export async function generateAIVideo({
-  idea, scenes = 4, style = "cinematico", imageMode = "auto", signal, onProgress = () => {},
+  idea, scenes = 4, style = "cinematico", imageMode = "auto", voiceover = true, voice = DEFAULT_VOICE,
+  signal, onProgress = () => {},
 } = {}) {
   const cleanIdea = String(idea || "").trim();
   if (!cleanIdea) throw new Error("Escribe una idea para el video");
@@ -381,6 +383,29 @@ export async function generateAIVideo({
 
   onProgress({ phase: "script", pct: 3, message: "Escribiendo la narración con IA…" });
   const narration = await generateNarration(cleanIdea, count, signal);
+
+  // Voz en off: se pide en paralelo con las imágenes (el servidor de voz crea un MP3 por escena)
+  let voicePromise = null;
+  if (voiceover) {
+    warmUpTTS();
+    voicePromise = (async () => {
+      const out = new Array(count).fill(null);
+      let failed = 0;
+      for (let i = 0; i < count; i++) {
+        const line = String(narration.lines[i] || "").trim();
+        if (!line) continue;
+        if (signal?.aborted) break;
+        try {
+          out[i] = await createVoiceMedia(line, voice, { signal });
+        } catch (err) {
+          if (err?.name === "AbortError") break;
+          console.warn("[JCVP IA] voz escena", i + 1, err);
+          failed += 1;
+        }
+      }
+      return { out, failed };
+    })();
+  }
 
   let keywords = narration.keywords || null;
   const getKeywords = async () => {
@@ -438,7 +463,7 @@ export async function generateAIVideo({
     if (!blob) {
       // sin IA ni fotos: reutilizar una imagen ya creada o un fondo de color
       if (generated.length) {
-        generated.push({ ...generated[generated.length - 1], text: narration.lines[i] || "", motion: MOTIONS[MOTION_KEYS[i % MOTION_KEYS.length]] });
+        generated.push({ ...generated[generated.length - 1], sceneIndex: i, text: narration.lines[i] || "", motion: MOTIONS[MOTION_KEYS[i % MOTION_KEYS.length]] });
         continue;
       }
       blob = await gradientImage(dims, i);
@@ -459,6 +484,7 @@ export async function generateAIVideo({
     if (credit && credit.author) credits.push(`Foto: ${credit.author} · ${credit.license} · ${credit.source}${credit.page ? " (" + credit.page + ")" : ""}`);
     generated.push({
       mediaId,
+      sceneIndex: i,
       text: narration.lines[i] || "",
       motion: MOTIONS[MOTION_KEYS[i % MOTION_KEYS.length]],
     });
@@ -466,20 +492,35 @@ export async function generateAIVideo({
 
   if (!generated.length) throw new Error("No se pudo crear ninguna escena. Revisa tu conexión e intenta de nuevo.");
 
-  onProgress({ phase: "timeline", pct: 94, message: "Montando escenas y textos en la línea de tiempo…" });
+  let voices = null;
+  let voiceFailed = 0;
+  if (voicePromise) {
+    onProgress({ phase: "voice", pct: 92, message: "Terminando la voz en off…" });
+    const res = await voicePromise;
+    if (signal?.aborted) throw new AbortedError();
+    voices = res.out;
+    voiceFailed = res.failed;
+  }
+  const voiceCount = voices ? voices.filter(Boolean).length : 0;
+
+  onProgress({ phase: "timeline", pct: 94, message: "Montando escenas, voz y textos en la línea de tiempo…" });
   snapshot("Crear video con IA");
   const startBase = projectDuration() > 0 ? projectDuration() + 0.25 : 0;
   let cursor = startBase;
   let firstClipId = null;
 
   generated.forEach((scene, index) => {
+    const v = voices ? voices[scene.sceneIndex ?? index] : null;
+    const VOICE_LEAD = 0.3;
+    // la escena dura al menos 4 s, o lo que dure la voz + un respiro
+    const sceneDur = v?.duration ? Math.max(4, Math.round((v.duration + VOICE_LEAD + 0.45) * 100) / 100) : 4;
     const clip = {
       id: uid("clip"),
       kind: "image",
       mediaId: scene.mediaId,
       name: `Escena IA ${index + 1}`,
       start: cursor,
-      duration: 4,
+      duration: sceneDur,
       in: 0,
       volume: 1,
       speed: 1,
@@ -490,11 +531,13 @@ export async function generateAIVideo({
     addClip("t-video", clip);
     if (!firstClipId) firstClipId = clip.id;
 
+    if (v?.mediaId) addVoiceClipFromMedia(v.mediaId, cursor + VOICE_LEAD, v.duration || sceneDur - 0.6, `Voz IA ${index + 1}`);
+
     if (scene.text) {
       const subtitle = createTextClip({
         content: scene.text,
-        start: cursor + 0.35,
-        duration: 3.2,
+        start: cursor + (v ? VOICE_LEAD : 0.35),
+        duration: v?.duration ? Math.max(1, v.duration) : 3.2,
         y: 0.8,
       });
       subtitle.text.size = 62;
@@ -504,7 +547,7 @@ export async function generateAIVideo({
       subtitle.name = "Narración IA";
       addClip("t-text", subtitle);
     }
-    cursor += 4.05;
+    cursor += sceneDur + 0.05;
   });
 
   const title = createTextClip({
@@ -536,6 +579,9 @@ export async function generateAIVideo({
     colorBackgrounds: colorCount,
     credits,
     fallbackNarration: narration.fallback,
+    voiceRequested: !!voiceover,
+    voiceClips: voiceCount,
+    voiceFailed: voiceover ? (voiceCount === 0 ? -1 : voiceFailed) : 0,
     start: startBase,
     end: cursor,
     firstClipId,
