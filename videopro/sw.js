@@ -1,0 +1,72 @@
+/* ============================================================
+   JC VIDEO PRO — Service Worker (PWA instalable y offline)
+   Funciona en cualquier carpeta (p. ej. jcads.net/videopro/): todas las rutas son relativas.
+   Estrategia: red primero (siempre la versión nueva), caché solo si no hay conexión.
+   Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
+   ============================================================ */
+
+const CACHE = "jcvp-v4";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./css/app.css",
+  "./js/config.js",
+  "./js/ads-config.js",
+  "./js/core.js",
+  "./js/storage.js",
+  "./js/ui.js",
+  "./js/media.js",
+  "./js/renderer.js",
+  "./js/timeline.js",
+  "./js/inspector.js",
+  "./js/panels.js",
+  "./js/premium.js",
+  "./js/license.js",
+  "./js/monetization.js",
+  "./js/exporter.js",
+  "./js/ai.js",
+  "./js/music.js",
+  "./js/main.js",
+  "./assets/icon.svg",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => Promise.all(ASSETS.map((a) => cache.add(a).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("jcvp-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== location.origin) return;            // API, anuncios, CDN: directo a la red
+  const scope = new URL(self.registration.scope);
+  if (!url.pathname.startsWith(scope.pathname)) return;  // solo archivos de esta app
+
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: request.mode === "navigate" })
+        .then((hit) => hit || (request.mode === "navigate" ? caches.match("./index.html") : undefined)))
+  );
+});
