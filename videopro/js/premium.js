@@ -183,7 +183,10 @@ export function openPremiumModal(opts = {}) {
         renderOrderStatus(order);
         if (!win) toast("Si no se abrió Binance Pay, usa el botón «Abrir Binance Pay».", "", 7000);
       } catch (err) {
-        showStatus(`No se pudo crear el pago: ${escapeHtml(err.message || "error")}. Intenta de nuevo en un momento.`, true);
+        const down = err.status === 502 || err.status === 503;
+        showStatus(down
+          ? `El pago con Binance Pay no está disponible en este momento. Escríbenos a <a href="mailto:${SUPPORT_EMAIL}?subject=Quiero%20JC%20VIDEO%20PRO%20Premium">${SUPPORT_EMAIL}</a> y te ayudamos a activar tu plan.`
+          : `No se pudo crear el pago: ${escapeHtml(err.message || "error")}. Intenta de nuevo en un momento.`, true);
       } finally {
         modal.querySelectorAll("[data-pay]").forEach((b) => { b.disabled = false; });
       }
