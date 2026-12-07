@@ -209,13 +209,13 @@ let tap=0,tt;document.getElementById("lg").onclick=()=>{tap++;clearTimeout(tt);t
 <script>
 (function(){var a=document.getElementById("app"),m=document.getElementById("iosm"),ev=null;
 var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)a.style.display="none";
+var inapp=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(inapp){a.textContent="App installed \u2713";a.style.textDecoration="none"}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e});
-a.addEventListener("click",function(e){e.preventDefault();
+a.addEventListener("click",function(e){e.preventDefault();if(inapp)return;
 if(ev){ev.prompt();ev.userChoice.then(function(){ev=null})}
 else{if(!ios){m.querySelector("div").innerHTML='<b>Add Smart Little Finds to your phone</b><br>1. Tap the menu <b>&#8942;</b> at the top of Chrome.<br>2. Choose <b>Add to Home screen</b> or <b>Install app</b>.<br>3. Tap <b>Install</b>. Done!<button id="iosok">Got it</button>'}m.style.display="flex"}});
 m.addEventListener("click",function(e){if(e.target===m||e.target.id==="iosok")m.style.display="none"});
-addEventListener("appinstalled",function(){a.style.display="none"});})();
+addEventListener("appinstalled",function(){a.textContent="App installed \u2713"});})();
 </script>
 </body></html>
