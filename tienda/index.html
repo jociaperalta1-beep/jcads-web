@@ -70,6 +70,48 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "Thermolite Hooded Sweatshirt",
+  "cat": "Teens 10-18",
+  "price": 26.83,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S59e69e60fd034569a74e2c1970117af1g.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3hEzbel"
+ },
+ {
+  "name": "Solid Color Polo Shirt",
+  "cat": "Teens 10-18",
+  "price": 14.33,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90065b4d10ec40cc9809a434711edc8a9.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3LuFQlP"
+ },
+ {
+  "name": "White Cushion Running Shoes",
+  "cat": "Shoes",
+  "price": 45.88,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S2a55f80f33ef40a4a9d4386d72209e6ap.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c30F5eyz"
+ },
+ {
+  "name": "Expandable Laptop Backpack",
+  "cat": "Bags",
+  "price": 59.24,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S50855685874a41039cf8e553eee44b72n.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3eLNXZ3"
+ },
+ {
+  "name": "130W USB-C Fast Car Charger",
+  "cat": "Electronics",
+  "price": 21.58,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S3ce77dd6109641199666cb03b7a2c95fS.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c370qe4d"
+ },
+ {
+  "name": "COB LED Cabinet Light Strip",
+  "cat": "Home",
+  "price": 16.14,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd459395b5e9943c9b03e1db467ad1d4dX.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c31vjCP7"
+ },
+ {
   "name": "Kids Casual Hoodie",
   "cat": "Kids 2-7",
   "price": 13.19,
@@ -167,76 +209,76 @@ const PRODUCTS=[
   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc732fd86980641e7b5b7ff40504a16d7R.jpg_480x480.jpg",
   "link": "https://s.click.aliexpress.com/e/_c3ZuAEvR"
  },
-{
- "name": "Bitaxe Gamma 601 Solo Miner",
- "cat": "Crypto Mining",
- "price": 32.65,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S8b713580f96e48919bc91542ca2a95efG.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c39p30EZ"
-},
-{
- "name": "Bitaxe Gamma 602 Miner Board",
- "cat": "Crypto Mining",
- "price": 31.75,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6e8d620ed57b433ca22812ca19d0df88c.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4pbkVS9"
-},
-{
- "name": "Gamma 602 1.5TH/s Solo Miner",
- "cat": "Crypto Mining",
- "price": 49.14,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/Seb98f3decb3943fda6df252111bf76d76.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4NvGsAt"
-},
-{
- "name": "Aluminum GPU Support Stand",
- "cat": "Crypto Mining",
- "price": 4.17,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0043a4ec17e149d782b2609d70f68bd0t.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3FNQ38v"
-},
-{
- "name": "Vertical GPU Mount Bracket",
- "cat": "Crypto Mining",
- "price": 15.46,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S22cc93ce69b24b099890713cae106a09M.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c37Bvtad"
-},
-{
- "name": "Open Air Mining Rig Frame",
- "cat": "Crypto Mining",
- "price": 43.02,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S9062e4cc291d4075805e714fd43a8422k.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3AQGhYv"
-},
-{
- "name": "Beelink Mini S13 Mini PC N150",
- "cat": "Computers",
- "price": 397.12,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6f1909a095304ead937b077c4b785ad7R.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4qzyJt3"
-},
-{
- "name": "GMKtec K12 Mini PC Ryzen 7",
- "cat": "Computers",
- "price": 394.79,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0b2e645b6a6b4258bccb9de5c13ea4a2u.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3JzqPWz"
-},
-{
- "name": "Beelink SER5 Mini PC Ryzen",
- "cat": "Computers",
- "price": 420.12,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S604d1a19457c4c2db123758919bb337dS.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3Ysxd25"
-},
-{
- "name": "MINISFORUM NAB9S Mini PC i9",
- "cat": "Computers",
- "price": 484.2,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1fbb7c11bcd2433c836b4296cfc79e9aO.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3vZ8Uo9"
-}
+ {
+  "name": "Bitaxe Gamma 601 Solo Miner",
+  "cat": "Crypto Mining",
+  "price": 32.65,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S8b713580f96e48919bc91542ca2a95efG.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c39p30EZ"
+ },
+ {
+  "name": "Bitaxe Gamma 602 Miner Board",
+  "cat": "Crypto Mining",
+  "price": 31.75,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6e8d620ed57b433ca22812ca19d0df88c.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4pbkVS9"
+ },
+ {
+  "name": "Gamma 602 1.5TH/s Solo Miner",
+  "cat": "Crypto Mining",
+  "price": 49.14,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Seb98f3decb3943fda6df252111bf76d76.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4NvGsAt"
+ },
+ {
+  "name": "Aluminum GPU Support Stand",
+  "cat": "Crypto Mining",
+  "price": 4.17,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0043a4ec17e149d782b2609d70f68bd0t.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3FNQ38v"
+ },
+ {
+  "name": "Vertical GPU Mount Bracket",
+  "cat": "Crypto Mining",
+  "price": 15.46,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S22cc93ce69b24b099890713cae106a09M.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c37Bvtad"
+ },
+ {
+  "name": "Open Air Mining Rig Frame",
+  "cat": "Crypto Mining",
+  "price": 43.02,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S9062e4cc291d4075805e714fd43a8422k.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3AQGhYv"
+ },
+ {
+  "name": "Beelink Mini S13 Mini PC N150",
+  "cat": "Computers",
+  "price": 397.12,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6f1909a095304ead937b077c4b785ad7R.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4qzyJt3"
+ },
+ {
+  "name": "GMKtec K12 Mini PC Ryzen 7",
+  "cat": "Computers",
+  "price": 394.79,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0b2e645b6a6b4258bccb9de5c13ea4a2u.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3JzqPWz"
+ },
+ {
+  "name": "Beelink SER5 Mini PC Ryzen",
+  "cat": "Computers",
+  "price": 420.12,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S604d1a19457c4c2db123758919bb337dS.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3Ysxd25"
+ },
+ {
+  "name": "MINISFORUM NAB9S Mini PC i9",
+  "cat": "Computers",
+  "price": 484.2,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1fbb7c11bcd2433c836b4296cfc79e9aO.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3vZ8Uo9"
+ }
 ];
 let cat="All";const g=document.getElementById("grid"),q=document.getElementById("q"),c=document.getElementById("cats");
 const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
