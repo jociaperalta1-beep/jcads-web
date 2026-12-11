@@ -227,7 +227,7 @@ function toggleFav(s){
  if(!s) return;
  if(isFav(s)) FAV=FAV.filter(function(f){return f.stationuuid!==s.stationuuid});
  else FAV.unshift({stationuuid:s.stationuuid,name:s.name,url_resolved:s.url_resolved,favicon:s.favicon,countrycode:s.countrycode,country:s.country,state:s.state,tags:s.tags,bitrate:s.bitrate});
- saveFav(); if(favMode){lists.W=FAV.slice();} draw("W"); draw("C"); favBtn();
+ saveFav(); if(favMode){lists.W=FAV.slice();} if(cFav){lists.C=FAV.slice();} draw("W"); draw("C"); favBtn();
 }
 var favMode=false;
 function favBtn(){var b=$("favNow"); if(!b) return; var on=isFav(cur); b.classList.toggle("on",on); b.textContent=on?"♥":"♡"; b.disabled=!cur;}
@@ -242,7 +242,7 @@ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function draw(which){
  var ul=$("list"+which), arr=lists[which];
  if(arr===null){ul.innerHTML='<li class="msg">'+esc(t.net)+'</li>';return;}
- if(!arr.length){ul.innerHTML='<li class="msg">'+esc(which==="W"&&favMode?t.favNone:t.none)+'</li>';return;}
+ if(!arr.length){ul.innerHTML='<li class="msg">'+esc((which==="W"&&favMode)||(which==="C"&&cFav)?t.favNone:t.none)+'</li>';return;}
  ul.innerHTML=arr.map(function(s,i){
   var ini=esc((s.name||"?").trim().charAt(0).toUpperCase());
   var ic=s.favicon&&/^https:/.test(s.favicon)?'<img src="'+esc(s.favicon)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=ph>'+ini+'</span>\'">':'<span class="ph">'+ini+'</span>';
@@ -282,9 +282,9 @@ function loadWorld(q,chip){
  });
 }
 /* cristianas */
-var cSeq=0, cLang=L;
+var cSeq=0, cLang=L, cFav=false;
 function loadChr(q){
- var my=++cSeq; loading("C");
+ var my=++cSeq; if(cFav){lists.C=FAV.slice(); draw("C"); return;} loading("C");
  var jobs=CHR[cLang].q.map(function(x){var p={}; p[x[0]]=x[1]; if(x[2]) p.language=x[2]; if(q) p.name=q; return search(p,40);});
  if(q) jobs.push(search({name:q,tag:"christian"},40),search({name:q,tag:"gospel"},40));
  Promise.all(jobs).then(function(rs){
@@ -307,10 +307,10 @@ function chips(id,items,onPick,active){
  });
 }
 chips("chipsW",t.chipsW,function(v){$("qW").value=""; loadWorld("",v);},"");
-chips("chipsC",["es","de","en","pt"].map(function(k){return[CHR[k].label,k]}),function(v){cLang=v; loadChr($("qC").value.trim());},cLang);
+chips("chipsC",[[t.favChip,"#fav"]].concat(["es","de","en","pt"].map(function(k){return[CHR[k].label,k]})),function(v){cFav=v==="#fav"; if(!cFav) cLang=v; loadChr($("qC").value.trim());},cLang);
 function debounce(fn,ms){var h;return function(){var a=arguments;clearTimeout(h);h=setTimeout(function(){fn.apply(null,a)},ms)}}
 $("qW").addEventListener("input",debounce(function(){var q=$("qW").value.trim(); $("chipsW").querySelectorAll("button").forEach(function(x){x.classList.remove("on")}); loadWorld(q.length>1?q:"");},450));
-$("qC").addEventListener("input",debounce(function(){var q=$("qC").value.trim(); loadChr(q.length>1?q:"");},450));
+$("qC").addEventListener("input",debounce(function(){var q=$("qC").value.trim(); if(cFav){cFav=false; $("chipsC").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.dataset.v===cLang)});} loadChr(q.length>1?q:"");},450));
 /* celular y PC: al buscar, subir el buscador arriba para ver los resultados sobre el teclado */
 function liftSearch(inp){var lb=inp.closest(".rd-search")||inp;setTimeout(function(){var y=lb.getBoundingClientRect().top+window.pageYOffset-8;window.scrollTo({top:y,behavior:"smooth"});},350);}
 ["qW","qC"].forEach(function(k){var el=$(k);el.addEventListener("focus",function(){liftSearch(el)});el.addEventListener("input",debounce(function(){liftSearch(el)},700));});
