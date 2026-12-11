@@ -166,6 +166,12 @@ var CHR={ /* idioma -> búsquedas de radios cristianas */
  en:{label:"English",q:[["tag","christian","english"],["tag","worship","english"],["tag","gospel","english"]]},
  pt:{label:"Português",q:[["tag","gospel","portuguese"],["tag","christian","portuguese"],["tag","evangelica","portuguese"],["tag","louvor"]]}
 };
+var PIN={ /* radios agregadas a mano por JC ADS (van primero) */
+ W:[{stationuuid:"jcads-arandu",name:"Radio Arandu 105.3 FM",url_resolved:"https://streaming2.locucionar.com/proxy/radioarandufm?mp=/stream",favicon:"https://radioarandufm.com/img/icono_1741473291.jpeg",countrycode:"PY",country:"Paraguay",tags:"radio,música,noticias",bitrate:0}],
+ C:{es:[{stationuuid:"jcads-mensajero",name:"Radio Mensajero 100.9 FM",url_resolved:"https://radio.host.com.py:7146/stream",favicon:"https://mensajerofm.org/img/logo.png",countrycode:"PY",country:"Paraguay",tags:"cristiana,evangélica",bitrate:0}],
+  de:[{stationuuid:"jcads-mensajero-de",name:"Radio Mensajero (Deutsch)",url_resolved:"https://radio.host.com.py:7146/aleman",favicon:"https://mensajerofm.org/img/logo.png",countrycode:"PY",country:"Paraguay",tags:"christlich,deutsch",bitrate:0}],en:[],pt:[]}
+};
+function pinMatch(arr,q){q=(q||"").toLowerCase();return arr.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)>-1||(s.country||"").toLowerCase().indexOf(q)>-1});}
 var NOT_XMAS=/christmas|xmas|weihnacht|navidad|natal\b|noel/i;
 var RELIG=/christ|gospel|cristian|evang|worship|lobpreis|alabanza|louvor|catol|cathol|church|iglesia|igreja|kirche|bible|biblia|bibel|religio|sermon|prédica|predica/i;
 
@@ -278,7 +284,7 @@ function loadWorld(q,chip){
   var all=[]; rs.forEach(function(r){if(r) all=all.concat(r)});
   var f=all.filter(function(s){return !RELIG.test((s.tags||"")+" "+s.name)});
   if(!q&&!chip){var pc={};f=clean(f,400).filter(function(s){var c=s.countrycode||"?";pc[c]=(pc[c]||0)+1;return pc[c]<=2;});}
-  lists.W=clean(f,40); draw("W");
+  var pw=(!chip||chip==="PY")?pinMatch(PIN.W,q):[]; lists.W=clean(pw.concat(f),40); draw("W");
  });
 }
 /* cristianas */
@@ -293,7 +299,7 @@ function loadChr(q){
   var all=[]; rs.forEach(function(r){if(r) all=all.concat(r)});
   var LN={es:"spanish",de:"german",en:"english",pt:"portuguese"}[cLang];function lm(s){return (s.language||"").toLowerCase().indexOf(LN)>-1?1:0;}
   all.sort(function(a,b){return (lm(b)-lm(a))||((b.votes||0)-(a.votes||0))});
-  lists.C=clean(all.filter(function(s){return !NOT_XMAS.test(s.name+" "+(s.tags||""))}),40); draw("C");
+  lists.C=clean(pinMatch(PIN.C[cLang]||[],q).concat(all.filter(function(s){return !NOT_XMAS.test(s.name+" "+(s.tags||""))})),40); draw("C");
  });
 }
 /* chips */
