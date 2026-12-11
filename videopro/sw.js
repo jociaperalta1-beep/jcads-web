@@ -5,7 +5,7 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v9"; // v9 (2026-12-11): celular se desliza arriba/abajo, todas las pistas visibles
+const CACHE = "jcvp-v10"; // v9 (2026-12-11): celular se desliza arriba/abajo, todas las pistas visibles
 // v8: // v8 (2026-12-07): voz en off REAL (MP3 del servidor /videopro/tts) en videos IA y en "Añadir voz al video", pista Voz, ducking de música
 // v6 (2026-12-07): diseño para celular (Propiedades como hoja inferior, línea de tiempo desplazable)
 // v5 (2026-12-07): IA con turnos/fotos libres + Música libre
@@ -13,7 +13,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=20261211",
+  "./css/app.css?v=20261211b",
   "./js/config.js",
   "./js/ads-config.js",
   "./js/core.js",

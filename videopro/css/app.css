@@ -981,7 +981,8 @@ input[type="color"] {
   .app.show-inspector .timeline-body,
   .app.has-clipbar .timeline-body,
   .app.has-clipbar.show-inspector .timeline-body { height: auto !important; }
-  .tl-scroll { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; }
+  .tl-scroll { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior: auto; }
+  .insp-body, .side-body { overscroll-behavior: auto; }
   .tl-heads { overflow: visible; }
   .tl-lane { touch-action: pan-x pan-y; }
   .timeline { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
