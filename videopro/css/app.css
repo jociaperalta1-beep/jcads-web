@@ -963,3 +963,26 @@ input[type="color"] {
 .timeline, .clip-bar { min-width: 0; max-width: 100%; }
 .clip-bar { overflow: hidden; box-sizing: border-box; }
 .cb-row { max-width: 100%; }
+
+/* ============================================================
+   Celular (≤ 640 px) — 11 dic. 2026, estilo CapCut:
+   toda la página se desliza arriba/abajo con el dedo; la línea de tiempo
+   muestra TODAS las pistas (Superposición, Video, Textos, Voz, Audio)
+   sin scroll interno vertical (así los nombres quedan alineados) y se
+   desliza a los costados para moverse en el tiempo.
+   ============================================================ */
+@media (max-width: 640px) {
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: auto; }
+  .app { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: 52px auto auto; }
+  .topbar { position: sticky; top: 0; z-index: 80; background: #0a0718; }
+  .workspace { overflow: visible; }
+  .stage { flex: 0 0 auto; height: 56dvh; min-height: 300px; }
+  .timeline-body,
+  .app.show-inspector .timeline-body,
+  .app.has-clipbar .timeline-body,
+  .app.has-clipbar.show-inspector .timeline-body { height: auto !important; }
+  .tl-scroll { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; }
+  .tl-heads { overflow: visible; }
+  .tl-lane { touch-action: pan-x pan-y; }
+  .timeline { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+}
