@@ -12,7 +12,7 @@
 
 import {
   store, projectDuration, uid, clamp, snapshot, addClip, createTextClip,
-  touch, emit, DEFAULT_FILTER, DEFAULT_TRANSFORM,
+  touch, emit, DEFAULT_FILTER, DEFAULT_TRANSFORM, visualEnd,
 } from "./core.js";
 import { importImageBlob } from "./media.js";
 import { createVoiceMedia, addVoiceClipFromMedia, warmUpTTS, DEFAULT_VOICE } from "./voice.js";
@@ -505,7 +505,9 @@ export async function generateAIVideo({
 
   onProgress({ phase: "timeline", pct: 94, message: "Montando escenas, voz y textos en la línea de tiempo…" });
   snapshot("Crear video con IA");
-  const startBase = projectDuration() > 0 ? projectDuration() + 0.25 : 0;
+  // Las escenas nuevas van después del último video/foto (no después de una música larga)
+  const vEndBefore = visualEnd();
+  const startBase = vEndBefore > 0 ? vEndBefore + 0.25 : 0;
   let cursor = startBase;
   let firstClipId = null;
 
@@ -562,6 +564,22 @@ export async function generateAIVideo({
   title.text.animation = "zoom";
   title.name = "Título IA";
   addClip("t-text", title);
+
+  // Música más larga que el video: se corta al final del video con fundido (como al añadirla)
+  const vEndAfter = visualEnd();
+  const musicTrack = store.project.tracks.find((t) => t.id === "t-audio");
+  let musicTrimmed = false;
+  if (musicTrack && vEndAfter > 0) {
+    musicTrack.clips = musicTrack.clips.filter((c) => c.start < vEndAfter - 0.2);
+    for (const c of musicTrack.clips) {
+      if (c.start + c.duration > vEndAfter + 0.05) {
+        c.duration = Math.round((vEndAfter - c.start) * 1000) / 1000;
+        c.fadeOut = Math.min(1, c.duration / 3);
+        musicTrimmed = true;
+      }
+    }
+  }
+  if (musicTrimmed) setTimeout(() => emit("notify", { msg: "La música se cortó al largo del video, con fundido. Si la quieres entera, toca ↶ Deshacer.", type: "ok" }), 600);
 
   touch();
   emit("project");
