@@ -136,7 +136,7 @@ cam.addEventListener("change",function(){var f=cam.files&&cam.files[0]; cam.valu
 /* editor */
 var ed=document.createElement("div"); ed.id="scanEd"; ed.hidden=true;
 ed.innerHTML='<p>Arrastrá las 4 esquinas al borde del papel</p><div class="cv"><canvas id="scanCv"></canvas></div>'+
-'<div class="row"><button type="button" id="scRot">Girar</button><button type="button" id="scAuto">Automático</button><label>Brillo <input type="range" id="scBr" min="-60" max="60" value="0"></label><label><input type="checkbox" id="scDoc" checked> Modo documento</label></div>'+
+'<div class="row"><button type="button" id="scRot">Girar</button><button type="button" id="scAuto">Automático</button><label>Brillo <input type="range" id="scBr" min="-60" max="60" value="0"></label><label><input type="checkbox" id="scDoc" checked> Modo documento (solo papeles)</label></div>'+
 '<div class="row"><button type="button" id="scCancel">Cancelar</button><button type="button" class="ok" id="scOk">Listo</button></div>';
 document.body.appendChild(ed);
 var cv=$("scanCv"), cx=cv.getContext("2d");
@@ -184,8 +184,15 @@ cv.addEventListener("pointermove",function(e){if(drag<0)return;var p=pos(e);Q[dr
 cv.addEventListener("pointerup",function(){drag=-1});cv.addEventListener("pointercancel",function(){drag=-1});
 window.addEventListener("resize",function(){if(!ed.hidden){fit();draw();}});
 
+/* ¿es foto (no papel)? mucho color o poco blanco -> sin modo documento y sin recorte */
+function isPhoto(c){
+ var w=80,h=Math.max(2,Math.round(80*c.height/c.width)),s=document.createElement("canvas");s.width=w;s.height=h;var x=s.getContext("2d");x.drawImage(c,0,0,w,h);
+ var d=x.getImageData(0,0,w,h).data,col=0,white=0,n=w*h;
+ for(var i=0;i<d.length;i+=4){var mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx-mn>45)col++;if(mn>170&&mx-mn<30)white++;}
+ return col/n>0.10||white/n<0.30;
+}
 function openEd(f){
- loadFile(f).then(function(img){src=toCanvas(img,2400);ed.hidden=false;document.body.style.overflow="hidden";$("scBr").value=0;fit();Q=detect(src);draw();})
+ loadFile(f).then(function(img){src=toCanvas(img,2400);ed.hidden=false;document.body.style.overflow="hidden";$("scBr").value=0;var ph=isPhoto(src);$("scDoc").checked=!ph;fit();Q=ph?[[0,0],[src.width,0],[src.width,src.height],[0,src.height]]:detect(src);draw();})
  .catch(function(){var e=$("err");if(e)e.textContent="No pude abrir la foto. Probá de nuevo.";});
 }
 function close(){ed.hidden=true;document.body.style.overflow="";src=null;}
