@@ -987,3 +987,9 @@ input[type="color"] {
   .tl-lane { touch-action: pan-x pan-y; }
   .timeline { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
 }
+
+/* 2026-12-26: PC/notebook — la página se desplaza con la ruedita del mouse cuando la pantalla es baja */
+@media (min-width: 641px) {
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .app { height: 100dvh; min-height: 760px; }
+}
