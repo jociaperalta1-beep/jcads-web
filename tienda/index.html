@@ -70,6 +70,62 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "Fairy Star Keychain Gift Set",
+  "cat": "Holiday Gifts",
+  "price": 4.43,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb8d6b9874ff5454b9165529ece88380f9.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c37c0huy"
+ },
+ {
+  "name": "LED Curtain String Lights",
+  "cat": "Holiday Gifts",
+  "price": 6.46,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S2af4deeea94e41d19de9fbe0795566c5R.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4SMciFO"
+ },
+ {
+  "name": "Y2K Hollow Out Crop Top",
+  "cat": "Women",
+  "price": 7.75,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sef36eea51884487eb51540f7e0d43083Q.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c35lbEbI"
+ },
+ {
+  "name": "Adventure Riding Long Sleeve Tee",
+  "cat": "Men",
+  "price": 12.05,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb394491f0ce043d68ec1698e0af9b3dck.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4oT5tNQ"
+ },
+ {
+  "name": "Arch Support Soft Slippers",
+  "cat": "Shoes",
+  "price": 7.62,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S87604edd6a1d4708b2191e52f7a95b542.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4WPds0C"
+ },
+ {
+  "name": "Cute Bow Crossbody Bag",
+  "cat": "Bags",
+  "price": 20.16,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S55ed72e330864beeb8dae652d4a6c86fD.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3VYz1Xa"
+ },
+ {
+  "name": "90° USB-C 40Gbps Adapter",
+  "cat": "Phone Accessories",
+  "price": 4.04,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S101b90e3ef394e43b13d1041f26f65cf8.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3XkR05i"
+ },
+ {
+  "name": "Wireless Lavalier Microphone",
+  "cat": "Electronics",
+  "price": 7.22,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S77a9f731c77b4c93870742e1ec681e24c.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4qQjhLK"
+ },
+ {
   "name": "Thermolite Hooded Sweatshirt",
   "cat": "Teens 10-18",
   "price": 26.83,
@@ -279,76 +335,76 @@ const PRODUCTS=[
   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1fbb7c11bcd2433c836b4296cfc79e9aO.jpg_480x480.jpg",
   "link": "https://s.click.aliexpress.com/e/_c3vZ8Uo9"
  },
-{
- "name": "Indoor Silent Soccer Ball",
- "cat": "Football",
- "price": 16.27,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S747ff051c2ac4ede8161fdd50b262d3bK.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3H0xtMp"
-},
-{
- "name": "Goalkeeper Gloves",
- "cat": "Football",
- "price": 43.49,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S26e0393333234447a8017a8dc5526b79t.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3tylFCh"
-},
-{
- "name": "Non-Slip Soccer Cleats",
- "cat": "Football",
- "price": 28.7,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc6b97a44941a4d2c912e5c33ff914164Z.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4Uu3dUp"
-},
-{
- "name": "Mini Soccer Shin Guards",
- "cat": "Football",
- "price": 5.7,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0b5f7cd0d70240c4bc9709b9fbd02f35S.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4OVCh1j"
-},
-{
- "name": "Striped Soccer Socks",
- "cat": "Football",
- "price": 7.09,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S64d6cec49eff481a819e96bf21211b59p.png_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4E6kbDF"
-},
-{
- "name": "Long Sleeve Training Shirt",
- "cat": "Football",
- "price": 26.47,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S30d76ab95c5b41819ff3e289bc897a87S.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3gs6Svf"
-},
-{
- "name": "Crinkle Vegetable Chopper",
- "cat": "Kitchen",
- "price": 6.26,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90cac9f5921641aea6294acfb71faec5s.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4Nag28d"
-},
-{
- "name": "2-in-1 Oil Sprayer 470ml",
- "cat": "Kitchen",
- "price": 16.46,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd1525458a7a34695b9ae9d63a9734fd6G.png_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3HHbU8H"
-},
-{
- "name": "Rolling Knife Sharpener",
- "cat": "Kitchen",
- "price": 23.62,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/S06836ed2856d49c0988ecd579da748beF.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c4aKd6gd"
-},
-{
- "name": "Digital Kitchen Scale",
- "cat": "Kitchen",
- "price": 21.92,
- "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sab11807279d1434cabbbad02199f518cE.jpg_480x480.jpg",
- "link": "https://s.click.aliexpress.com/e/_c3BE7IjL"
-}
+ {
+  "name": "Indoor Silent Soccer Ball",
+  "cat": "Football",
+  "price": 16.27,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S747ff051c2ac4ede8161fdd50b262d3bK.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3H0xtMp"
+ },
+ {
+  "name": "Goalkeeper Gloves",
+  "cat": "Football",
+  "price": 43.49,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S26e0393333234447a8017a8dc5526b79t.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3tylFCh"
+ },
+ {
+  "name": "Non-Slip Soccer Cleats",
+  "cat": "Football",
+  "price": 28.7,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc6b97a44941a4d2c912e5c33ff914164Z.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4Uu3dUp"
+ },
+ {
+  "name": "Mini Soccer Shin Guards",
+  "cat": "Football",
+  "price": 5.7,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0b5f7cd0d70240c4bc9709b9fbd02f35S.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4OVCh1j"
+ },
+ {
+  "name": "Striped Soccer Socks",
+  "cat": "Football",
+  "price": 7.09,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S64d6cec49eff481a819e96bf21211b59p.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4E6kbDF"
+ },
+ {
+  "name": "Long Sleeve Training Shirt",
+  "cat": "Football",
+  "price": 26.47,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S30d76ab95c5b41819ff3e289bc897a87S.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3gs6Svf"
+ },
+ {
+  "name": "Crinkle Vegetable Chopper",
+  "cat": "Kitchen",
+  "price": 6.26,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90cac9f5921641aea6294acfb71faec5s.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4Nag28d"
+ },
+ {
+  "name": "2-in-1 Oil Sprayer 470ml",
+  "cat": "Kitchen",
+  "price": 16.46,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd1525458a7a34695b9ae9d63a9734fd6G.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3HHbU8H"
+ },
+ {
+  "name": "Rolling Knife Sharpener",
+  "cat": "Kitchen",
+  "price": 23.62,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S06836ed2856d49c0988ecd579da748beF.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4aKd6gd"
+ },
+ {
+  "name": "Digital Kitchen Scale",
+  "cat": "Kitchen",
+  "price": 21.92,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sab11807279d1434cabbbad02199f518cE.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3BE7IjL"
+ }
 ];
 let cat="All";const g=document.getElementById("grid"),q=document.getElementById("q"),c=document.getElementById("cats");
 const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
