@@ -70,6 +70,90 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "Comfy Vulcanized Walking Sneakers",
+  "cat": "Shoes",
+  "price": 24.39,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S2a5b1d31ff1f4e54972ce9d051a28a80j.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3x4K9T2"
+ },
+ {
+  "name": "Knit Slip-On Mesh Sneakers",
+  "cat": "Shoes",
+  "price": 22.03,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0a25cc4fe92941508d083bca59d39c9a9.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3MOYila"
+ },
+ {
+  "name": "Street Style Casual Sneakers",
+  "cat": "Shoes",
+  "price": 15.06,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S94b911aeef464356a8a2548c7d644166j.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4XCtXEg"
+ },
+ {
+  "name": "Toddler Girl Top and Shorts Set",
+  "cat": "Kids 2-7",
+  "price": 11.89,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb631d03e94ca48678fe98e7fed30eb90v.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3SRXNyy"
+ },
+ {
+  "name": "Flower Embroidered Girl Dress",
+  "cat": "Kids 2-7",
+  "price": 12.25,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S71cf5769c8fd48a5998385759605b773k.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3FVgMZa"
+ },
+ {
+  "name": "Boys Cotton T-Shirt and Pants Set",
+  "cat": "Kids 2-7",
+  "price": 19.38,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S21c7f3ae4bca4ad3a8dd9be2c1952337z.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3hjeGys"
+ },
+ {
+  "name": "Retro Dragon Long Necklace",
+  "cat": "Jewelry",
+  "price": 4.6,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S79b00e5662ed43c8a2f85f8e39daaa878.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4mVcoo0"
+ },
+ {
+  "name": "Gold Plated Hoop Earrings",
+  "cat": "Jewelry",
+  "price": 3.12,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1755004ccd224111ac41488168864373L.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4kp4EjQ"
+ },
+ {
+  "name": "Custom Names Cuban Bracelet",
+  "cat": "Jewelry",
+  "price": 18.49,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0bb17fbaa9c54eb38ed7dd9c9bc159d1H.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4lLhyHS"
+ },
+ {
+  "name": "Bitaxe Gamma 1.2TH/s Solo Miner",
+  "cat": "Crypto Mining",
+  "price": 34.04,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4a9a6308f7a644dda3428cfdb84e9c2f4.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4nw3lMk"
+ },
+ {
+  "name": "NerdMiner V2 Pro Solo Miner",
+  "cat": "Crypto Mining",
+  "price": 39.84,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S852d45cbe6e247e49cc46495addfedddt.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c33V8Km4"
+ },
+ {
+  "name": "Galaxy S26 Magnetic Clear Case",
+  "cat": "Phone Accessories",
+  "price": 6.59,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S88d2813b7de04ce4ad609d7b360e3ca7G.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4TicAQ4"
+ },
+ {
   "name": "Fairy Star Keychain Gift Set",
   "cat": "Holiday Gifts",
   "price": 4.43,
