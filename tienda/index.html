@@ -70,6 +70,181 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "NerdQaxe++ Home Solo Miner 9.6TH/s",
+  "cat": "Crypto Mining",
+  "price": 685.82,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf4d027d6f771431db6898da16a34b30cm.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3GsMCUC"
+ },
+ {
+  "name": "NerdQaxe++ Solo Miner 4.8TH/s",
+  "cat": "Crypto Mining",
+  "price": 377.40,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb3ec307d64454389ac443f2937893c86o.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3VETwfm"
+ },
+ {
+  "name": "Bitaxe GT 801 Solo Miner 2.4TH/s",
+  "cat": "Crypto Mining",
+  "price": 76.87,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S331bd0e7d663499e9f1b8247bc05af84K.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4czNIg0"
+ },
+ {
+  "name": "NMMiner Lottery Miner 1MH/s with Display",
+  "cat": "Crypto Mining",
+  "price": 25.82,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sba2f9eefd0f546c2aec106742c870ac6o.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4oedDdA"
+ },
+ {
+  "name": "iPhone 16/15 Tempered Glass 4-Pack",
+  "cat": "Phone Accessories",
+  "price": 8.18,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S15512089b5b84c30bef7df3e9c3818cdw.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3mEFKnm"
+ },
+ {
+  "name": "Galaxy A-Series Tempered Glass with Installer",
+  "cat": "Phone Accessories",
+  "price": 9.23,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S16bf6b52e56941e0b8e0f48adb345357r.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3n0z2hS"
+ },
+ {
+  "name": "Redmi Note Full Glue Tempered Glass",
+  "cat": "Phone Accessories",
+  "price": 10.16,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S8bd833bbb8a045de922eceb5e3e353e5B.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4D0AIos"
+ },
+ {
+  "name": "iPhone Clear Card Slot Shockproof Case",
+  "cat": "Phone Accessories",
+  "price": 5.25,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb25523aa2c3c4d50ad73e8975eee4befr.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3r2m49w"
+ },
+ {
+  "name": "Galaxy A-Series Ultra Thin Clear Case",
+  "cat": "Phone Accessories",
+  "price": 1.24,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S34791e5e4cc14ad0b540dce3eddfa6cc3.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4bIwpmY"
+ },
+ {
+  "name": "Redmi Note Shockproof Clear Case",
+  "cat": "Phone Accessories",
+  "price": 5.53,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0154f2d930b24beeb5e908a802225fe28.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4rTip4U"
+ },
+ {
+  "name": "HAYLOU Solar Ultra GPS Smartwatch",
+  "cat": "Electronics",
+  "price": 50.40,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd4011134d9044f8eacf6bac8b776bcb3L.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2RkI0Rm"
+ },
+ {
+  "name": "Zeblaze Btalk 3 Plus Calling Smartwatch",
+  "cat": "Electronics",
+  "price": 22.37,
+  "img": "https://ae01.alicdn.com/kf/S52bec678438a44178a3d64a943080dabN/Zeblaze-Btalk-3-Plus-Smartwatch-para-Homens-e-Senhoras-Chamada-De-Voz-1-39-Grande-Display.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2xvvaBO"
+ },
+ {
+  "name": "Black Shark GS3 AMOLED GPS Smartwatch",
+  "cat": "Electronics",
+  "price": 38.99,
+  "img": "https://ae04.alicdn.com/kf/S84d075dadb354ef7b0df3fdb894b8590E.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3Ehc0eM"
+ },
+ {
+  "name": "Zeblaze GTS 4 AMOLED Smartwatch",
+  "cat": "Electronics",
+  "price": 26.21,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sfc5b68ec1bc4405ca1152403c4b9acd1z.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4S0sSda"
+ },
+ {
+  "name": "UGREEN 100W GaN 6-in-1 Desktop Charger",
+  "cat": "Electronics",
+  "price": 40.39,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S2b2229d1bd544c37b351bcd03793b34eb.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3gPaeJq"
+ },
+ {
+  "name": "Baseus 10-in-1 USB-C Hub Dual HDMI",
+  "cat": "Electronics",
+  "price": 19.45,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb364e2d15f98459db39bb4b2e20b0e33H.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2uVwi9i"
+ },
+ {
+  "name": "CHUWI MiniBook X 2-in-1 Laptop 10.5in",
+  "cat": "Computers",
+  "price": 455.81,
+  "img": "https://ae01.alicdn.com/kf/S019a8b3f4f254e63ac80e92d292f5afeh/CHUWI-MiniBook-X-Laptop-Tablet-PC-2-In-1-12GB-LPDDR5-512G-SSD-Intel-N100-10.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3GLzQlK"
+ },
+ {
+  "name": "CHUWI CoreBook Air 14in Ultra-Light Laptop",
+  "cat": "Computers",
+  "price": 698.09,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5054a5ff6cc945119af7f6d5f77ec8a5x.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c44OqvmC"
+ },
+ {
+  "name": "Glass Spice Jar Set with Bamboo Lids",
+  "cat": "Kitchen",
+  "price": 41.12,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S99e60837cc8f4718902a778de623b273C.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4LXB42y"
+ },
+ {
+  "name": "Airtight Food Container Set 7pcs",
+  "cat": "Kitchen",
+  "price": 60.73,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S2018f24962d545b9a3db5900e377cfc60.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3NtLXb2"
+ },
+ {
+  "name": "3-in-1 Rotary Cheese Grater and Slicer",
+  "cat": "Kitchen",
+  "price": 40.55,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Se029fefc1d8a4048aa9f1d3ea217e319Y.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3mZxsXI"
+ },
+ {
+  "name": "TYESO Stainless Steel Vacuum Flask",
+  "cat": "Kitchen",
+  "price": 18.72,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S6ef223045d354ece9b5753b197848d969.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2y7nXQY"
+ },
+ {
+  "name": "Smart LED Temperature Thermos 450ml",
+  "cat": "Kitchen",
+  "price": 13.97,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sdbbecb07ec5c4519a5abd3ee4217f71aT.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c37j8mdS"
+ },
+ {
+  "name": "1200ml Insulated Tumbler with Handle",
+  "cat": "Holiday Gifts",
+  "price": 48.37,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4f8a01ef018a4c09b297bce21f06b210T.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3KTjoQU"
+ },
+ {
+  "name": "40oz Insulated Tumbler with Straw",
+  "cat": "Holiday Gifts",
+  "price": 37.67,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S21afae6b0e2f49558fbbcb64963d9b855.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4qjWDJE"
+ },
+ {
   "name": "Comfy Vulcanized Walking Sneakers",
   "cat": "Shoes",
   "price": 24.39,
