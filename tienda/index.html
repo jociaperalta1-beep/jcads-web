@@ -70,6 +70,27 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+   "name": "Dragon Print Cheongsam Mini Dress",
+   "cat": "Women",
+   "price": 14.89,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa84b9427b95446568db0875f62ab2c58c.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3A1Egd6"
+ },
+ {
+   "name": "Butterfly Sterling Silver Ring",
+   "cat": "Jewelry",
+   "price": 5.01,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb62e170f390844259457c1a13fff21c73.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4oEtJw0"
+ },
+ {
+   "name": "Men Cotton Long Sleeve Tee (Mountain Print)",
+   "cat": "Men",
+   "price": 14.71,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4be7fb1283a14193ac7796706c1935cd0.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3GDEdFS"
+ },
+ {
   "name": "NerdQaxe++ Home Solo Miner 9.6TH/s",
   "cat": "Crypto Mining",
   "price": 685.82,
