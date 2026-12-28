@@ -70,6 +70,27 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+   "name": "Kids Striped Tee and Shorts 2-Piece Set",
+   "cat": "Kids 2-7",
+   "price": 9.50,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S50e1bdad29174bbc9d638b74024a1f79J.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3z9FUKM"
+ },
+ {
+   "name": "Poco X8 Pro Full Glue Tempered Glass + Lens Film",
+   "cat": "Phone Accessories",
+   "price": 6.20,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S907324fae5d3451da28a3f7ea108e667p.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3UDNOxW"
+ },
+ {
+   "name": "Portable Stainless Steel Cutlery Set with Box",
+   "cat": "Home",
+   "price": 13.24,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S37edb48449cc4c14be537930e1bbf190d.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3hV3Duc"
+ },
+ {
    "name": "Dragon Print Cheongsam Mini Dress",
    "cat": "Women",
    "price": 14.89,
