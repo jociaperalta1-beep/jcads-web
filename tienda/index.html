@@ -70,6 +70,27 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+   "name": "Women's Turtleneck Cardigan Sweater",
+   "cat": "Women",
+   "price": 36.66,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S30d2731cb9234ccdb564bf74144116acI.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3nGc6zE"
+ },
+ {
+   "name": "Stainless Steel Cuff Earrings",
+   "cat": "Jewelry",
+   "price": 3.84,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf9579ef5729b41528f9a5899fad48e49r.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3oirmgu"
+ },
+ {
+   "name": "Custom Cotton Tee (Add Your Print)",
+   "cat": "Teens 10-18",
+   "price": 11.57,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90a1785ab235488aa2216b957aa43991k.png_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c30aHFve"
+ },
+ {
    "name": "Kids Striped Tee and Shorts 2-Piece Set",
    "cat": "Kids 2-7",
    "price": 9.50,
