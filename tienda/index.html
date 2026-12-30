@@ -70,6 +70,34 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+   "name": "Kids Cotton Long Johns Set",
+   "cat": "Kids 2-7",
+   "price": 7.16,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Saece59078ec842b383a18d14270ce002u.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3lgxU9S"
+ },
+ {
+   "name": "Men Basic Cotton T-Shirt",
+   "cat": "Men",
+   "price": 10.87,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S21bb8241d3264e4998cd225923ee0280i.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4DgXGwM"
+ },
+ {
+   "name": "Men Breathable Knit Sneakers",
+   "cat": "Shoes",
+   "price": 19.06,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc7ae6ccf8934472a89e76da4f18b7a99q.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4L0Lst6"
+ },
+ {
+   "name": "Lucky Miner LG07 11MH/s Scrypt Miner",
+   "cat": "Crypto Mining",
+   "price": 41.86,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sedef9cf5de5c40e2a15a4e30a6a111cc1.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4ogeQay"
+ },
+ {
    "name": "Women's Turtleneck Cardigan Sweater",
    "cat": "Women",
    "price": 36.66,
