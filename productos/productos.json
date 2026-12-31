@@ -1,0 +1,309 @@
+{
+ "updated": "2026-12-31",
+ "currency": "USD",
+ "products": [
+  {
+   "id": "mega-pack-50-afiches-editables",
+   "name": "Mega Pack 50 Afiches Editables",
+   "price": 27.0,
+   "category": "Plantillas",
+   "categories": [
+    "Plantillas"
+   ],
+   "keywords": "plantillas editables afiches flyers redes sociales canva diseños negocio post instagram español inglés",
+   "alt": "Mega pack de 50 afiches y plantillas editables para redes sociales",
+   "cover": "img/mega-pack-50-afiches-editables.webp",
+   "hotmart": "https://go.hotmart.com/B109319548C",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/mega-pack-50-afiches-editables-es-en"
+  },
+  {
+   "id": "curso-resina-epoxi",
+   "name": "Curso de Resina Epoxi: de cero a 8 proyectos paso a paso",
+   "price": 24.9,
+   "category": "Cursos",
+   "categories": [
+    "Cursos"
+   ],
+   "keywords": "curso de resina epoxi manualidades posavasos llaveros mesa río emprender",
+   "alt": "Curso de resina epoxi online en español con 8 proyectos",
+   "cover": "img/curso-resina-epoxi.webp",
+   "hotmart": "https://go.hotmart.com/H109320412T",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/udxot"
+  },
+  {
+   "id": "planificador-2027-imprimible",
+   "name": "Planificador 2027 – Agenda imprimible y digital (Español + English)",
+   "price": 9.9,
+   "category": "Plantillas",
+   "categories": [
+    "Plantillas"
+   ],
+   "keywords": "planner 2027 imprimible agenda 2027 planificador digital goodnotes organizador",
+   "alt": "Planner 2027 imprimible y digital, agenda en español e inglés",
+   "cover": "img/planificador-2027-imprimible.webp",
+   "hotmart": "https://go.hotmart.com/N109320513I",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/vccfr"
+  },
+  {
+   "id": "devocional-21-dias-oracion-ayuno",
+   "name": "21 Días de Oración y Ayuno: Devocional + Diario Imprimible",
+   "price": 7.9,
+   "category": "Fe",
+   "categories": [
+    "Fe"
+   ],
+   "keywords": "devocional cristiano oración ayuno biblia diario imprimible fe",
+   "alt": "Devocional cristiano de 21 días de oración y ayuno imprimible",
+   "cover": "img/devocional-21-dias-oracion-ayuno.webp",
+   "hotmart": "https://go.hotmart.com/M109320584J",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/iuomks"
+  },
+  {
+   "id": "comer-saludable-plan-4-semanas",
+   "name": "Comer Saludable Sin Complicarte: Plan de 4 Semanas + 60 Recetas Fáciles",
+   "price": 12.9,
+   "category": "Cocina",
+   "categories": [
+    "Cocina"
+   ],
+   "keywords": "recetas saludables plan de comidas meal prep cocina fácil menú semanal",
+   "alt": "Plan de comidas saludables de 4 semanas con 60 recetas fáciles",
+   "cover": "img/comer-saludable-plan-4-semanas.webp",
+   "hotmart": "https://go.hotmart.com/M109320653V",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/yisbki"
+  },
+  {
+   "id": "kit-postres-desde-casa",
+   "name": "Kit Postres desde Casa: 40 Recetas + Calculadora de Costos + Catálogo y Etiquetas",
+   "price": 12.9,
+   "category": "Cocina",
+   "categories": [
+    "Cocina"
+   ],
+   "keywords": "recetas de postres para vender reposteria brownies alfajores calculadora de costos etiquetas",
+   "alt": "Kit de 40 recetas de postres para vender desde casa",
+   "cover": "img/kit-postres-desde-casa.webp",
+   "hotmart": "https://go.hotmart.com/M109320692V",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/kpqwpy"
+  },
+  {
+   "id": "kit-finanzas-plantillas-excel",
+   "name": "Kit Finanzas Personales y de Emprendimiento: 6 Plantillas Excel / Google Sheets",
+   "price": 12.9,
+   "category": "Finanzas",
+   "categories": [
+    "Finanzas",
+    "Plantillas"
+   ],
+   "keywords": "plantillas excel finanzas personales presupuesto control de gastos ahorro deudas emprendimiento google sheets",
+   "alt": "Plantillas de Excel para finanzas personales y presupuesto",
+   "cover": "img/kit-finanzas-plantillas-excel.webp",
+   "hotmart": "https://go.hotmart.com/C109320737P",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/qwajr"
+  },
+  {
+   "id": "ingles-entrevistas-trabajo-remoto",
+   "name": "Inglés para Entrevistas de Trabajo y Trabajo Remoto: Guía + 150 Frases con Audio",
+   "price": 12.9,
+   "category": "Idiomas",
+   "categories": [
+    "Idiomas",
+    "Cursos"
+   ],
+   "keywords": "inglés para entrevistas de trabajo frases en inglés trabajo remoto audio aprender inglés",
+   "alt": "Guía de inglés para entrevistas de trabajo con 150 frases y audio",
+   "cover": "img/ingles-entrevistas-trabajo-remoto.webp",
+   "hotmart": "https://go.hotmart.com/K109320792W",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/brjun"
+  },
+  {
+   "id": "ia-para-docentes-300-prompts",
+   "name": "IA para Docentes: 300 Prompts Listos para Planificar, Evaluar y Crear Material",
+   "price": 9.9,
+   "category": "Cursos",
+   "categories": [
+    "Cursos"
+   ],
+   "keywords": "prompts chatgpt para docentes inteligencia artificial maestros planificación rúbricas",
+   "alt": "300 prompts de ChatGPT e IA para docentes",
+   "cover": "img/ia-para-docentes-300-prompts.webp",
+   "hotmart": "https://go.hotmart.com/Y109320828T",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/iliprl"
+  },
+  {
+   "id": "kit-emociones-rutinas-ninos",
+   "name": "Kit Emociones y Rutinas para Niños (3-8 años): Imprimibles Bilingües Español/English",
+   "price": 7.9,
+   "category": "Niños",
+   "categories": [
+    "Niños"
+   ],
+   "keywords": "imprimibles para niños emociones rutinas tabla de rutinas bilingüe crianza",
+   "alt": "Imprimibles de emociones y rutinas para niños, bilingües",
+   "cover": "img/kit-emociones-rutinas-ninos.webp",
+   "hotmart": "https://go.hotmart.com/R109320915H",
+   "gumroad": "https://jcadsstudio.gumroad.com/l/irxzkm"
+  },
+  {
+   "id": "curso-de-unas-principiantes",
+   "name": "Curso de Uñas para Principiantes: Manicura, Esmaltado Perfecto y Nail Art en Casa",
+   "price": 14.9,
+   "category": "Cursos",
+   "categories": [
+    "Cursos",
+    "Belleza"
+   ],
+   "keywords": "curso de uñas manicura nail art esmaltado semipermanente principiantes",
+   "alt": "Curso de uñas para principiantes: manicura y nail art",
+   "cover": "img/curso-de-unas-principiantes.webp",
+   "hotmart": "https://go.hotmart.com/P109320968I",
+   "gumroad": null
+  },
+  {
+   "id": "adiestramiento-perros-30-dias",
+   "name": "Adiestramiento de Perros en Casa: Plan Ilustrado de 30 Días con Refuerzo Positivo",
+   "price": 9.9,
+   "category": "Mascotas",
+   "categories": [
+    "Mascotas"
+   ],
+   "keywords": "adiestramiento de perros cachorro educar perro refuerzo positivo mascotas",
+   "alt": "Guía de adiestramiento de perros en casa en 30 días",
+   "cover": "img/adiestramiento-perros-30-dias.webp",
+   "hotmart": "https://go.hotmart.com/F109321000F",
+   "gumroad": null
+  },
+  {
+   "id": "excel-google-sheets-desde-cero",
+   "name": "Excel y Google Sheets desde Cero: Guía Práctica + 30 Ejercicios + Videos",
+   "price": 12.9,
+   "category": "Cursos",
+   "categories": [
+    "Cursos",
+    "Finanzas"
+   ],
+   "keywords": "excel desde cero curso de excel google sheets fórmulas buscarv tablas dinámicas",
+   "alt": "Curso de Excel y Google Sheets desde cero con ejercicios",
+   "cover": "img/excel-google-sheets-desde-cero.webp",
+   "hotmart": "https://go.hotmart.com/S109321049Y",
+   "gumroad": null
+  },
+  {
+   "id": "pack-60-plantillas-unas",
+   "name": "Pack 60 Plantillas para Manicuristas y Salones de Uñas",
+   "price": 9.9,
+   "category": "Plantillas",
+   "categories": [
+    "Plantillas",
+    "Belleza"
+   ],
+   "keywords": "plantillas para uñas manicurista salón de uñas canva instagram lista de precios",
+   "alt": "Pack de 60 plantillas editables para manicuristas y salones de uñas",
+   "cover": "img/pack-60-plantillas-unas.webp",
+   "hotmart": "https://go.hotmart.com/B109321094V",
+   "gumroad": null
+  },
+  {
+   "id": "kit-curriculum-plantillas",
+   "name": "Kit Conseguí Trabajo: 20 Plantillas de Currículum Editables + Guía de Entrevista y Cartas",
+   "price": 9.9,
+   "category": "Plantillas",
+   "categories": [
+    "Plantillas"
+   ],
+   "keywords": "plantillas de currículum cv editable word carta de presentación entrevista empleo",
+   "alt": "20 plantillas de currículum editables en Word",
+   "cover": "img/kit-curriculum-plantillas.webp",
+   "hotmart": "https://go.hotmart.com/J109321193J",
+   "gumroad": null
+  },
+  {
+   "id": "cuadernillo-lectoescritura-caligrafia",
+   "name": "Cuadernillo de Lectoescritura y Caligrafía (4-7 años): 120 Fichas Imprimibles",
+   "price": 7.9,
+   "category": "Niños",
+   "categories": [
+    "Niños"
+   ],
+   "keywords": "fichas de caligrafía lectoescritura imprimibles para niños abecedario trazos preescolar",
+   "alt": "Cuadernillo de caligrafía y lectoescritura para niños, fichas imprimibles",
+   "cover": "img/cuadernillo-lectoescritura-caligrafia.webp",
+   "hotmart": "https://go.hotmart.com/M109321235T",
+   "gumroad": null
+  },
+  {
+   "id": "abecedario-bilingue-imprimible",
+   "name": "Mi Primer Abecedario Bilingüe / My First ABC Book",
+   "price": 9.9,
+   "category": "Niños",
+   "categories": [
+    "Niños",
+    "Idiomas"
+   ],
+   "keywords": "abecedario imprimible bilingüe inglés español niños letras abc",
+   "alt": "Abecedario bilingüe imprimible para niños",
+   "cover": "img/abecedario-bilingue-imprimible.webp",
+   "hotmart": "https://go.hotmart.com/H109322569B",
+   "gumroad": null
+  },
+  {
+   "id": "tablas-de-multiplicar-ilustradas",
+   "name": "Tablas de Multiplicar Ilustradas / Multiplication Tables (Bilingüe)",
+   "price": 9.9,
+   "category": "Niños",
+   "categories": [
+    "Niños"
+   ],
+   "keywords": "tablas de multiplicar imprimibles matemáticas niños fichas escuela",
+   "alt": "Tablas de multiplicar ilustradas e imprimibles para niños",
+   "cover": "img/tablas-de-multiplicar-ilustradas.webp",
+   "hotmart": "https://go.hotmart.com/S109322603G",
+   "gumroad": null
+  },
+  {
+   "id": "cuento-luna-y-el-dragon",
+   "name": "Luna y el Dragón que Tenía Miedo a la Oscuridad – Cuento Bilingüe",
+   "price": 7.9,
+   "category": "Niños",
+   "categories": [
+    "Niños",
+    "Idiomas"
+   ],
+   "keywords": "cuento infantil bilingüe cuentos para niños dragón miedo a la oscuridad pdf",
+   "alt": "Cuento infantil bilingüe Luna y el Dragón",
+   "cover": "img/cuento-luna-y-el-dragon.webp",
+   "hotmart": "https://go.hotmart.com/F109322619S",
+   "gumroad": null
+  },
+  {
+   "id": "cuento-el-pequeno-robot",
+   "name": "El Pequeño Robot que Quería Plantar un Árbol – Cuento Bilingüe",
+   "price": 7.9,
+   "category": "Niños",
+   "categories": [
+    "Niños",
+    "Idiomas"
+   ],
+   "keywords": "cuento infantil bilingüe cuentos para niños robot naturaleza pdf",
+   "alt": "Cuento infantil bilingüe El Pequeño Robot",
+   "cover": "img/cuento-el-pequeno-robot.webp",
+   "hotmart": "https://go.hotmart.com/I109322631T",
+   "gumroad": null
+  },
+  {
+   "id": "cuento-pipo-el-patito",
+   "name": "Pipo, el Patito que Aprendió a Compartir – Cuento Bilingüe",
+   "price": 7.9,
+   "category": "Niños",
+   "categories": [
+    "Niños",
+    "Idiomas"
+   ],
+   "keywords": "cuento infantil bilingüe cuentos para niños compartir valores pdf",
+   "alt": "Cuento infantil bilingüe Pipo el Patito",
+   "cover": "img/cuento-pipo-el-patito.webp",
+   "hotmart": "https://go.hotmart.com/J109322646L",
+   "gumroad": null
+  }
+ ]
+}
