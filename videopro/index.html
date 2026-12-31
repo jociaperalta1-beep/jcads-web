@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="css/app.css?v=20261226a">
+<link rel="stylesheet" href="css/app.css?v=20261231a">
 </head>
 <body>
 
@@ -115,10 +115,6 @@
           <button class="btn tiny ghost mobile-only" id="btnInspector" title="Propiedades del clip">Propiedades</button>
         </div>
       </div>
-      <div class="ad-slot editor-ad" id="editorAd" hidden>
-        <div class="ad-slot-label">Publicidad · <button class="link" data-open-premium>quitar anuncios</button></div>
-        <div class="ad-slot-body"></div>
-      </div>
       <div class="stage-canvas" id="stageCanvasWrap" tabindex="0">
         <canvas id="preview" width="1080" height="1920"></canvas>
         <div class="stage-drop" id="stageDrop">
@@ -195,6 +191,14 @@
   </footer>
 </div>
 
+<!-- Banner del plan Gratis: va DEBAJO del editor (en el flujo de la página, nunca encima de controles ni del botón Exportar) -->
+<div class="ad-dock">
+  <div class="ad-slot editor-ad" id="editorAd" hidden>
+    <div class="ad-slot-label">Publicidad · <button class="link" data-open-premium>quitar anuncios con Premium</button></div>
+    <div class="ad-slot-body"></div>
+  </div>
+</div>
+
 <input type="file" id="fileMedia" accept="video/*,image/*,audio/*" multiple hidden>
 <input type="file" id="fileProject" accept="application/json,.jcvideo,.json" hidden>
 
@@ -207,6 +211,6 @@
   <button class="link" id="premiumRibbonOff">Mi licencia</button>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261231a"></script>
 </body>
 </html>

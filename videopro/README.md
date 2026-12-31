@@ -11,26 +11,26 @@ Publicado en **https://jcads.net/videopro/**.
 
 | Plan | Precio | Qué incluye |
 |---|---|---|
-| Gratis | US$0 | Editor completo, exporta 720p/1080p **con marca de agua**, **con anuncios**, 2 usos de IA por día |
-| Premium | US$3.99 / mes | Sin marca de agua, sin anuncios, 4K, filtros y animaciones PRO, IA sin límite |
+| Gratis | US$0 | Editor completo, exporta **hasta 720p · 30 fps**, **con marca de agua**, **con anuncios**, 2 usos de IA por día |
+| Premium | US$3.99 / mes | Sin marca de agua, sin anuncios, **1080p y 4K, 60 fps**, **Mi marca** (logo propio + pantalla final), filtros y animaciones PRO, IA sin límite |
 | Profesional | US$6.99 / mes · US$49.99 / 12 meses | Todo lo de Premium + soporte prioritario por correo |
 
-- **Pago:** Binance Pay (USDT o cualquier cripto que acepte Binance). El servidor de JC ADS crea la orden; los precios salen **del servidor**, no del navegador.
-- **Activación automática:** después de pagar, la app consulta la orden y, cuando Binance confirma, recibe una **clave de licencia** (`JCVP-XXXXX-XXXXX-XXXXX-XXXXX`) y activa el plan sola.
-- **Ya pagué / Restaurar con clave:** el botón 🔑 permite pegar la clave en otro navegador o celular.
-- **Verificación:** la clave se verifica con el servidor al abrir la app y cada 6 horas. Si vence o se anula, la app vuelve a Gratis. Sin internet se respeta la última verificación hasta 3 días.
-- **Renovar:** pagar otro período con la licencia activa suma los días a la misma clave. No hay débito automático.
-- **Tarjeta de crédito/débito:** ⏳ pendiente (por ahora solo Binance Pay).
+- **Pago (desde 2026-12-31): MANUAL.** La API de Binance Pay está bloqueada desde Render («restricted location»), así que el botón de pago automático se quitó.
+  El usuario elige el plan y ve los **mismos datos públicos de la portada de jcads.net**: Binance Pay (ID 1139472478 + QR), Payoneer (USD, Citibank) y transferencia en Paraguay (Banco Familiar), cada dato con botón «Copiar».
+  La app genera un **código de pedido** (`VP-AAMMDD-XXXXX`), pide el correo y el botón «Ya pagué — enviar comprobante» abre un correo a **soporte@jcads.net** con plan, monto, método, correo y código (el usuario adjunta la captura).
+- **Activación:** el dueño verifica el pago y crea la licencia en `admin.html` (licencia por cobro manual, mismo plan y período), y envía la clave `JCVP-…` al correo del cliente. El cliente la pega en «🔑 Ya pagué».
+- **Verificación:** sin cambios. La clave se verifica con el servidor al abrir la app y cada 6 horas. Si vence o se anula, la app vuelve a Gratis. Sin internet se respeta la última verificación hasta 3 días.
+- **Renovar:** pagar otro período con la licencia activa → sumar los días a la misma clave desde el panel.
 
-Backend: repositorio privado `jcads` (FastAPI en Render), rutas `/videopro/*` — ver su README.
+### Mi marca (Premium / Profesional)
+En la ventana «Exportar»: subir logo propio (se guarda en este navegador, PNG máx. 512 px), mostrar/ocultar logo, posición en las 4 esquinas, transparencia 10–100 %, y pantalla final (logo + texto) de 3, 5 o 7 segundos que se agrega al final del video. En el plan Gratis la sección se ve bloqueada con la insignia «Premium» y al tocarla se abren los planes.
 
 ## Anuncios (plan Gratis)
 
-- La configuración está **dentro de la app** en `js/ads-config.js`, igual para todos los usuarios (antes vivía solo en el navegador del administrador y nadie veía anuncios).
-- Banner Adsterra arriba del lienzo (320x50 en celular, 468x60 en computadora) y en la ventana de exportar.
-- Anuncio recompensado: el botón «Ver anuncio y quitar la marca» abre el Smartlink/Direct Link y quita la marca de agua por `rewardMinutes` (30 min).
-- Si un código está vacío ese anuncio no aparece y la app funciona igual.
-- **Estado:** ⏳ los códigos de Adsterra para jcads.net/videopro **todavía no están cargados** (se pegan en `js/ads-config.js`).
+- La configuración está **dentro de la app** en `js/ads-config.js`, igual para todos los usuarios.
+- Banner **Adsterra 300x250** (el mismo que ya funciona en jcads.net/herramientas y el blog), **debajo del editor** (no tapa controles ni el botón Exportar) y en la ventana de exportar. Premium/Profesional no ven anuncios.
+- Anuncio recompensado: **desactivado**. jcads.net no tiene Smartlink/Direct Link de Adsterra; con `directLink` vacío el botón «Ver anuncio y quitar la marca» no aparece. Si algún día se crea un Smartlink, se pega en `directLink`.
+- Nunca se premian clics en banners.
 
 ## Panel de administración (`admin.html`)
 
@@ -54,8 +54,9 @@ Backend: repositorio privado `jcads` (FastAPI en Render), rutas `/videopro/*` �
 | Estudio IA (imágenes y textos con Pollinations, servicio externo gratuito) | ✅ depende de ese servicio |
 | Música (búsqueda de vistas previas en iTunes) | ✅ |
 | PWA instalable y offline (también bajo /videopro/) | ✅ |
-| Planes pagos con Binance Pay y activación automática | ✅ |
-| Anuncios Adsterra en el plan Gratis | ✅ código listo · ⏳ faltan los códigos |
+| Planes pagos con pago manual (Binance Pay ID / Payoneer / transferencia) y licencia emitida desde admin | ✅ |
+| Anuncios Adsterra (300x250) en el plan Gratis | ✅ |
+| Mi marca: logo + pantalla final (Premium) | ✅ |
 | Pago con tarjeta | ⏳ pendiente |
 | Cuentas de usuario / proyectos en la nube | ❌ no existe (todo es local) |
 | APK de Android (Capacitor) | ⏳ pendiente |

@@ -5,7 +5,8 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v12"; // v12 (2026-12-26): PC se desplaza con la ruedita
+const CACHE = "jcvp-v13"; // v13 (2026-12-31): pago manual, banner 300x250 plan Gratis, «Mi marca» Premium
+// prev: // v12 (2026-12-26): PC se desplaza con la ruedita
 // prev: // v9 (2026-12-11): celular se desliza arriba/abajo, todas las pistas visibles
 // v8: // v8 (2026-12-07): voz en off REAL (MP3 del servidor /videopro/tts) en videos IA y en "Añadir voz al video", pista Voz, ducking de música
 // v6 (2026-12-07): diseño para celular (Propiedades como hoja inferior, línea de tiempo desplazable)
@@ -14,7 +15,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=20261226a",
+  "./css/app.css?v=20261231a",
   "./js/config.js",
   "./js/ads-config.js",
   "./js/core.js",
@@ -27,6 +28,9 @@ const ASSETS = [
   "./js/clipbar.js",
   "./js/panels.js",
   "./js/premium.js",
+  "./js/brand.js",
+  "./js/main.js?v=20261231a",
+  "./assets/binance-qr.png",
   "./js/license.js",
   "./js/monetization.js",
   "./js/exporter.js",

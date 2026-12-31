@@ -11,6 +11,9 @@ import {
   getMonetization, mountAd, openDirectLink, grantReward,
   canExportWithoutWatermark, rewardMinutesLeft,
 } from "./monetization.js";
+import {
+  getBrand, saveBrand, readLogoFile, loadBrandLogo, drawBrandLogo, drawEndScreen, endScreenSeconds,
+} from "./brand.js";
 
 let renderer = null;
 let exporting = false;
@@ -158,8 +161,10 @@ export function openExportModal() {
     toast("Este navegador no soporta exportación de video. Prueba con Chrome o Edge actualizado.", "err");
     return;
   }
-  const defaultHeight = 1080;
+  const defaultHeight = premium ? 1080 : 720;
   const { w, h } = dimsFor(defaultHeight);
+  const brand = getBrand();
+  const lockTag = premium ? "" : ' <span class="pro-badge">Premium</span>';
 
   openModal(`
     <h2>Exportar video</h2>
@@ -174,10 +179,10 @@ export function openExportModal() {
     <div class="modal-form">
       <div class="two-col">
         <div>
-          <label>Resolución</label>
+          <label>Resolución${premium ? "" : ' <button type="button" class="link" data-open-premium>1080p / 4K con Premium</button>'}</label>
           <select class="select" id="expRes">
-            <option value="720">720p · ${dimsFor(720).w}×${dimsFor(720).h}</option>
-            <option value="1080" selected>1080p Full HD · ${w}×${h}</option>
+            <option value="720" ${premium ? "" : "selected"}>720p · ${dimsFor(720).w}×${dimsFor(720).h}</option>
+            <option value="1080" ${premium ? "selected" : "disabled"}>1080p Full HD · ${dimsFor(1080).w}×${dimsFor(1080).h}${premium ? "" : " (Premium)"}</option>
             <option value="2160" ${premium ? "" : "disabled"}>4K · ${dimsFor(2160).w}×${dimsFor(2160).h}${premium ? "" : " (Premium)"}</option>
           </select>
         </div>
@@ -185,13 +190,15 @@ export function openExportModal() {
           <label>Cuadros por segundo</label>
           <select class="select" id="expFps">
             <option value="30" selected>30 fps</option>
-            <option value="60">60 fps</option>
+            <option value="60" ${premium ? "" : "disabled"}>60 fps${premium ? "" : " (Premium)"}</option>
           </select>
         </div>
       </div>
 
+      ${brandSection(premium, brand, lockTag)}
+
       <div class="export-info">
-        <div><b>Duración:</b> ${fmtTime(duration)}</div>
+        <div><b>Duración:</b> ${fmtTime(duration)}${premium && endScreenSeconds(brand) ? ` + pantalla final ${endScreenSeconds(brand)} s` : ""}</div>
         <div><b>Formato de archivo:</b> ${mime?.includes("mp4") ? "MP4" : "WebM"} (según este navegador)</div>
         <div><b>Marca de agua:</b> ${isPremium()
           ? "No (plan Premium)"
@@ -255,10 +262,13 @@ export function openExportModal() {
     setTimeout(openExportModal, 280);
   });
 
+  bindBrandSection(premium);
+
   $("#expFrame")?.addEventListener("click", exportFrame);
   $("#expStart")?.addEventListener("click", () => {
-    const height = Number($("#expRes")?.value || 1080);
-    const fps = Number($("#expFps")?.value || 30);
+    let height = Number($("#expRes")?.value || 720);
+    let fps = Number($("#expFps")?.value || 30);
+    if (!isPremium()) { height = Math.min(height, 720); fps = 30; }
     closeModal(true);
     startExport({ height, fps });
   });
@@ -270,9 +280,11 @@ function exportFrame() {
   const canvas = document.createElement("canvas");
   canvas.width = store.project.width;
   canvas.height = store.project.height;
-  renderer.draw(canvas.getContext("2d"), canvas.width, canvas.height, store.time, {
+  const fctx = canvas.getContext("2d");
+  renderer.draw(fctx, canvas.width, canvas.height, store.time, {
     watermark: !canExportWithoutWatermark(),
   });
+  if (isPremium()) drawBrandLogo(fctx, canvas.width, canvas.height);
   canvas.toBlob((blob) => {
     if (!blob) { toast("No se pudo generar el fotograma.", "err"); return; }
     download(blob, `JC_VIDEO_PRO_fotograma_${Date.now()}.png`);
@@ -285,7 +297,13 @@ async function startExport({ height, fps, forceMime = null, retried = 0, noAudio
   const duration = projectDuration();
   if (duration <= 0) return;
   const unlocked = canExportWithoutWatermark();
+  if (!isPremium()) { height = Math.min(height, 720); fps = 30; }
   const { w, h } = dimsFor(height);
+  // «Mi marca» solo con licencia Premium/Profesional
+  const brand = isPremium() ? getBrand() : null;
+  if (brand) await loadBrandLogo();
+  const endSec = brand ? endScreenSeconds(brand) : 0;
+  const total = duration + endSec;
   let mime = forceMime || pickMime();
   if (!mime) { toast("Este navegador no permite grabar video.", "err"); return; }
   const includeAudio = !noAudio && projectHasAudio();
@@ -300,7 +318,7 @@ async function startExport({ height, fps, forceMime = null, retried = 0, noAudio
     <p class="modal-sub">Grabando ${w}×${h} a ${fps} fps. La duración del proceso es igual a la del video.</p>
     <div class="progress-wrap">
       <div class="progress-bar"><span id="expBar"></span></div>
-      <div class="progress-text"><span id="expTime">00:00.0 / ${fmtTime(duration)}</span><span id="expPct">0%</span></div>
+      <div class="progress-text"><span id="expTime">00:00.0 / ${fmtTime(total)}</span><span id="expPct">0%</span></div>
     </div>
     <div class="honest-note" style="margin-top:14px">
       No cierres esta pestaña. <span id="expFormatNote">Si el navegador lo permite, el archivo será ${mime.includes("mp4") ? "MP4" : "WebM"}.</span>
@@ -365,7 +383,7 @@ async function startExport({ height, fps, forceMime = null, retried = 0, noAudio
       warm = await warmUpEncoder(mime, w, h, fps);
     }
     if ($("#expPct")) $("#expPct").textContent = "0%";
-    if ($("#expTime")) $("#expTime").textContent = `00:00.0 / ${fmtTime(duration)}`;
+    if ($("#expTime")) $("#expTime").textContent = `00:00.0 / ${fmtTime(total)}`;
     if ($("#expFormatNote")) $("#expFormatNote").textContent = `Si el navegador lo permite, el archivo será ${mime.includes("mp4") ? "MP4" : "WebM"}.`;
     await renderer.prepareExport();
     stream = canvas.captureStream(0);
@@ -432,16 +450,24 @@ async function startExport({ height, fps, forceMime = null, retried = 0, noAudio
     frameNo++;
     const elapsed = (performance.now() - startWall) / 1000;
     const t = Math.min(elapsed, duration - 0.001);
-    if (elapsed >= duration) {
-      renderer.syncMedia(duration, true);
+    const paint = () => {
+      if (elapsed >= duration && endSec) {
+        drawEndScreen(ctx, w, h, (elapsed - duration) / endSec, brand);
+        return;
+      }
       renderer.draw(ctx, w, h, t, { watermark: !unlocked });
+      if (brand) drawBrandLogo(ctx, w, h, brand);
+    };
+    if (elapsed >= total) {
+      renderer.syncMedia(duration, true);
+      paint();
       try { videoTrack?.requestFrame?.(); } catch { /* ignore */ }
       if (DEBUG) console.log("[JCVP export] last frame", frameNo, "chunks", chunks.length, "px", [...ctx.getImageData(0, 0, 1, 1).data]);
       try { recorder.stop(); } catch { /* ignore */ }
       return;
     }
-    renderer.syncMedia(elapsed, true);
-    renderer.draw(ctx, w, h, t, { watermark: !unlocked });
+    renderer.syncMedia(Math.min(elapsed, duration), true);
+    paint();
     ctx.fillStyle = frameNo % 2 ? "rgba(255,255,255,0.004)" : "rgba(255,255,255,0.008)";
     ctx.fillRect(0, 0, 1, 1);
     try { videoTrack?.requestFrame?.(); reqCount++; } catch { /* ignore */ }
@@ -451,10 +477,10 @@ async function startExport({ height, fps, forceMime = null, retried = 0, noAudio
 
     if (elapsed - lastUi > 0.1) {
       lastUi = elapsed;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+      const pct = Math.min(100, Math.round((elapsed / total) * 100));
       if (bar()) bar().style.width = pct + "%";
       if (pctLabel()) pctLabel().textContent = pct + "%";
-      if (timeLabel()) timeLabel().textContent = `${fmtTime(elapsed)} / ${fmtTime(duration)}`;
+      if (timeLabel()) timeLabel().textContent = `${fmtTime(elapsed)} / ${fmtTime(total)}`;
     }
     requestAnimationFrame(frame);
   };
@@ -510,4 +536,92 @@ function showSuccess(blob, { w, h, mime, audio = false }) {
     openExportModal();
   });
   toast("Exportación completada.", "ok");
+}
+
+/* ---------------- «Mi marca» en la ventana de exportar ---------------- */
+function brandSection(premium, b, lockTag) {
+  const dis = premium ? "" : "disabled";
+  const corners = [["tl", "↖ Arriba izq."], ["tr", "↗ Arriba der."], ["bl", "↙ Abajo izq."], ["br", "↘ Abajo der."]];
+  return `
+    <div class="brand-box ${premium ? "" : "locked"}" id="brandBox" ${premium ? "" : 'data-open-premium role="button" tabindex="0" title="Disponible en Premium"'}>
+      <div class="brand-head"><b>Mi marca</b>${lockTag}
+        ${premium ? "" : '<span class="mini-help">Tu logo y pantalla final en cada video. Toca para ver los planes.</span>'}</div>
+      <div class="brand-grid">
+        <div class="brand-logo-row">
+          <div class="brand-thumb">${b.logo && premium ? `<img src="${b.logo}" alt="Tu logo">` : "Logo"}</div>
+          <div class="brand-logo-actions">
+            <button type="button" class="btn tiny ghost" id="brandUpload" ${dis}>${b.logo ? "Cambiar logo" : "Subir logo"}</button>
+            ${b.logo && premium ? '<button type="button" class="btn tiny ghost" id="brandRemove">Quitar</button>' : ""}
+            <input type="file" id="brandFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+            <span class="mini-help">Se guarda solo en este navegador.</span>
+          </div>
+        </div>
+        <label class="brand-check"><input type="checkbox" id="brandLogoOn" ${b.logoOn ? "checked" : ""} ${dis}> Mostrar logo en el video</label>
+        <div class="two-col">
+          <div>
+            <label for="brandCorner">Posición</label>
+            <select class="select" id="brandCorner" ${dis}>
+              ${corners.map(([v, l]) => `<option value="${v}" ${b.corner === v ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label for="brandOpacity">Transparencia <span id="brandOpacityVal">${b.opacity}%</span></label>
+            <input type="range" id="brandOpacity" min="10" max="100" step="5" value="${b.opacity}" ${dis}>
+          </div>
+        </div>
+        <label class="brand-check"><input type="checkbox" id="brandEndOn" ${b.endOn ? "checked" : ""} ${dis}> Pantalla final (logo + texto)</label>
+        <div class="two-col">
+          <div>
+            <label for="brandEndSec">Duración</label>
+            <select class="select" id="brandEndSec" ${dis}>
+              ${[3, 5, 7].map((n) => `<option value="${n}" ${b.endSec === n ? "selected" : ""}>${n} segundos</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label for="brandEndText">Texto final</label>
+            <input type="text" class="text-input" id="brandEndText" maxlength="80" placeholder="Ej.: Seguinos @tumarca" value="${premium ? escapeHtml(b.endText) : ""}" ${dis}>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function bindBrandSection(premium) {
+  if (!premium) return; // bloqueado: el clic abre los planes (data-open-premium)
+  const save = (patch) => {
+    if (!saveBrand(patch)) toast("No se pudo guardar (el navegador no tiene espacio). Prueba con un logo más liviano.", "err");
+  };
+  $("#brandUpload")?.addEventListener("click", () => $("#brandFile")?.click());
+  $("#brandFile")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await readLogoFile(file);
+      save({ logo: dataUrl, logoOn: true });
+      const thumb = document.querySelector("#brandBox .brand-thumb");
+      if (thumb) thumb.innerHTML = `<img src="${dataUrl}" alt="Tu logo">`;
+      const box = $("#brandLogoOn");
+      if (box) box.checked = true;
+      toast("Logo guardado en este navegador.", "ok");
+    } catch (err) {
+      toast(err.message || "No se pudo usar esa imagen.", "err");
+    }
+  });
+  $("#brandRemove")?.addEventListener("click", () => {
+    save({ logo: "" });
+    const thumb = document.querySelector("#brandBox .brand-thumb");
+    if (thumb) thumb.textContent = "Logo";
+    $("#brandRemove")?.remove();
+  });
+  $("#brandLogoOn")?.addEventListener("change", (e) => save({ logoOn: e.target.checked }));
+  $("#brandCorner")?.addEventListener("change", (e) => save({ corner: e.target.value }));
+  $("#brandOpacity")?.addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    const label = $("#brandOpacityVal");
+    if (label) label.textContent = v + "%";
+    save({ opacity: v });
+  });
+  $("#brandEndOn")?.addEventListener("change", (e) => save({ endOn: e.target.checked }));
+  $("#brandEndSec")?.addEventListener("change", (e) => save({ endSec: Number(e.target.value) }));
+  $("#brandEndText")?.addEventListener("input", (e) => save({ endText: e.target.value }));
 }

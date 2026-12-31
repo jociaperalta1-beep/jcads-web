@@ -993,3 +993,55 @@ input[type="color"] {
   html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
   .app { height: 100dvh; min-height: 760px; }
 }
+
+/* 2026-12-31: banner 300x250 del plan Gratis debajo del editor (no tapa nada) */
+.ad-dock { display: flex; justify-content: center; padding: 10px 8px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.ad-dock .editor-ad { margin: 0 auto; max-width: 100%; width: 316px; }
+.ad-dock .editor-ad[hidden] { display: none; }
+.ad-dock:has(.editor-ad[hidden]) { display: none; }
+.ad-slot-body iframe { max-width: 100%; }
+@media (max-width: 640px) { .ad-dock .ad-slot-body { min-height: 250px; } }
+
+/* 2026-12-31: pago manual */
+.pay-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+.pay-tabs button {
+  flex: 1 1 auto; padding: 7px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.03); color: var(--muted);
+}
+.pay-tabs button.on { color: #fff; border-color: rgba(124, 58, 237, 0.7); background: rgba(124, 58, 237, 0.22); }
+.pay-method { margin-bottom: 6px; }
+.pay-row { display: grid; grid-template-columns: minmax(90px, auto) 1fr auto; gap: 8px; align-items: center; font-size: 11.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.pay-row span { color: var(--muted); }
+.pay-row b { word-break: break-all; user-select: all; }
+.pay-code b { font-size: 13px; letter-spacing: .04em; color: #e9d5ff; }
+.pay-qr { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.pay-qr img { background: #fff; border-radius: 10px; padding: 6px; }
+#payBox .text-input { width: 100%; box-sizing: border-box; }
+#paySent { margin-top: 6px; }
+@media (max-width: 480px) { .pay-row { grid-template-columns: 1fr auto; } .pay-row span { grid-column: 1 / -1; } }
+
+/* 2026-12-31: «Mi marca» (Premium) en la ventana de exportar */
+.pro-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 20px; font-size: 9.5px; font-weight: 800;
+  letter-spacing: .04em; vertical-align: middle; color: #1b1030; background: linear-gradient(90deg, #f0abfc, #fcd34d);
+}
+.brand-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.03); }
+.brand-box.locked { cursor: pointer; position: relative; }
+.brand-box.locked .brand-grid { opacity: .45; pointer-events: none; filter: grayscale(.4); }
+.brand-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 8px; font-size: 12.5px; }
+.brand-head .mini-help { flex-basis: 100%; }
+.brand-grid { display: flex; flex-direction: column; gap: 8px; }
+.brand-logo-row { display: flex; gap: 10px; align-items: center; }
+.brand-thumb {
+  width: 56px; height: 56px; flex: none; border-radius: 10px; border: 1px dashed var(--line-strong);
+  display: grid; place-items: center; font-size: 10px; color: var(--muted);
+  background: repeating-conic-gradient(rgba(255,255,255,.06) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+}
+.brand-thumb img { max-width: 100%; max-height: 100%; }
+.brand-logo-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.brand-logo-actions .mini-help { flex-basis: 100%; }
+.brand-check { display: flex; gap: 8px; align-items: center; font-size: 11.5px; }
+.brand-box input[type="range"] { width: 100%; }
+.brand-box .text-input { width: 100%; box-sizing: border-box; }
+/* Celular: para el plan Gratis «Mi marca» se muestra compacto (solo título + insignia Premium) */
+@media (max-width: 640px) { .brand-box.locked .brand-grid { display: none; } .brand-box.locked .brand-head { margin-bottom: 0; } }
