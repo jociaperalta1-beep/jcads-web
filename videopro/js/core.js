@@ -225,10 +225,12 @@ export function normalizeProject(raw) {
             start: Math.max(0, c.start ?? 0),
             duration: Math.max(0.05, c.duration ?? 3),
             text: c.kind === "text" ? { ...defaultText(), ...(c.text || {}) } : c.text,
+            ...(ROW_TRACKS.includes(def.id) && Number.isInteger(c.row) && c.row > 0 ? { row: c.row } : { row: undefined }),
           }))
         : [],
     };
   });
+  for (const t of p.tracks) { for (const c of t.clips) if (c.row === undefined) delete c.row; compactRows(t); }
   p.width = raw.width || ASPECTS[p.aspect]?.width || 1080;
   p.height = raw.height || ASPECTS[p.aspect]?.height || 1920;
   return p;
@@ -346,11 +348,62 @@ export function touch() {
   emit("change");
 }
 
+/* ---------------- Filas (sub-pistas estilo CapCut) ----------------
+   Superposición, Textos, Voz y Audio pueden tener varias filas (clip.row = 0, 1, 2…).
+   Video principal tiene una sola. En el dibujo, la fila más alta queda ENCIMA. */
+export const ROW_TRACKS = ["t-overlay", "t-text", "t-voice", "t-audio"];
+export const clipRow = (clip) => (Number.isInteger(clip?.row) && clip.row > 0 ? clip.row : 0);
+export function trackRowCount(track) {
+  if (!track || !ROW_TRACKS.includes(track.id)) return 1;
+  let n = 1;
+  for (const c of track.clips) n = Math.max(n, clipRow(c) + 1);
+  return n;
+}
+export function rowIsFree(track, row, start, duration, excludeId = null) {
+  return !track.clips.some((c) => c.id !== excludeId && clipRow(c) === row
+    && start < c.start + c.duration - 0.001 && start + duration > c.start + 0.001);
+}
+/** Primera fila libre desde `from` (si todas están ocupadas, una nueva). */
+export function freeRow(track, start, duration, from = 0, excludeId = null) {
+  if (!ROW_TRACKS.includes(track.id)) return 0;
+  const count = trackRowCount(track);
+  for (let r = Math.max(0, from); r < count; r++) if (rowIsFree(track, r, start, duration, excludeId)) return r;
+  return Math.max(count, from);
+}
+/** Quita filas vacías (renumera 0..n-1 manteniendo el orden). Devuelve true si cambió algo. */
+export function compactRows(track) {
+  if (!track) return false;
+  let changed = false;
+  if (!ROW_TRACKS.includes(track.id)) {
+    for (const c of track.clips) if ("row" in c) { delete c.row; changed = true; }
+    return changed;
+  }
+  const used = [...new Set(track.clips.map(clipRow))].sort((a, b) => a - b);
+  const map = new Map(used.map((r, i) => [r, i]));
+  for (const c of track.clips) {
+    const next = map.get(clipRow(c)) || 0;
+    if (clipRow(c) !== next || (next === 0 && "row" in c)) {
+      if (next) c.row = next; else delete c.row;
+      changed = true;
+    }
+  }
+  return changed;
+}
+export function compactAllRows(project = store.project) {
+  let changed = false;
+  for (const t of project?.tracks || []) changed = compactRows(t) || changed;
+  return changed;
+}
+
 export function addClip(trackId, clip) {
   const track = findTrack(trackId);
   if (!track) return null;
   const def = TRACK_DEFS.find((t) => t.id === trackId);
   if (def && !def.accepts.includes(clip.kind)) return null;
+  if (ROW_TRACKS.includes(trackId)) {
+    const r = freeRow(track, clip.start, clip.duration, clipRow(clip));
+    if (r) clip.row = r; else delete clip.row;
+  } else delete clip.row;
   track.clips.push(clip);
   touch();
   emit("project");
@@ -361,6 +414,7 @@ export function removeClip(clipId) {
   const found = findClip(clipId);
   if (!found) return false;
   found.track.clips.splice(found.index, 1);
+  compactRows(found.track);
   if (store.selection?.clipId === clipId) store.selection = null;
   touch();
   emit("project");
@@ -407,7 +461,10 @@ export function moveClipToTrack(clipId, targetTrackId) {
   const def = TRACK_DEFS.find((t) => t.id === targetTrackId);
   if (def && !def.accepts.includes(found.clip.kind)) return false;
   found.track.clips.splice(found.index, 1);
+  const r = freeRow(target, found.clip.start, found.clip.duration, 0, clipId);
+  if (r) found.clip.row = r; else delete found.clip.row;
   target.clips.push(found.clip);
+  compactRows(found.track);
   store.selection = { clipId, trackId: targetTrackId };
   touch();
   emit("project");

@@ -74,7 +74,7 @@ function render() {
       ${options.length ? options.map((o) => `<button class="cb-chip" data-cb="fit-to" data-target="${o.id}">${escapeHtml(o.label)}</button>`).join("")
         : `<span class="cb-hint">Añade otro clip (video, foto o música) para poder ajustar.</span>`}
     </div>` : ""}
-    <div class="cb-tip">${isMobile() ? "Consejo: mantén el dedo sobre un clip y arrástralo para moverlo. Los bordes gruesos lo alargan o acortan." : "Arrastra el clip para moverlo; los bordes lo alargan o acortan."}</div>
+    <div class="cb-tip">${isMobile() ? "Mantén el dedo sobre un clip (vibra) y arrástralo: a los costados cambia el tiempo, arriba/abajo cambia de fila. Bordes gruesos = recortar. Dos dedos = zoom." : "Arrastra el clip a los costados o a otra fila (Textos 2, Audio 2…); los bordes lo alargan o acortan."}</div>
   `;
   updateInfo();
 }

@@ -7,6 +7,7 @@ import {
   removeClip, isPremium, escapeHtml, fmtTime, round, DEFAULT_FILTER, clamp,
   animationOptions, isProAnimation,
 } from "./core.js";
+import { dictateButton } from "./dictation.js";
 import { hasProAccess } from "./monetization.js";
 
 let renderer = null;
@@ -97,8 +98,8 @@ export function renderInspector() {
     ${isText ? `
     <div class="insp-card">
       <div class="insp-section">
-        <h4>Texto</h4>
-        <textarea class="text-area" data-text="content" placeholder="Escribe tu texto…">${escapeHtml(t.content || "")}</textarea>
+        <div class="dictate-head"><h4>Texto</h4>${dictateButton("#inspTextContent")}</div>
+        <textarea class="text-area" id="inspTextContent" data-text="content" placeholder="Escribe o dictá tu texto…">${escapeHtml(t.content || "")}</textarea>
         ${sliderRow("Tamaño", "text.size", t.size || 96, 24, 220, 1, Math.round(t.size || 96) + " px")}
         <div class="color-row"><label>Color del texto</label><input type="color" data-text="color" value="${t.color || "#ffffff"}"></div>
         <div class="color-row"><label>Fondo del texto</label><input type="color" data-text="bg" value="${t.bg || "#000000"}"></div>

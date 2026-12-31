@@ -3,7 +3,7 @@
    ============================================================ */
 
 import {
-  store, projectDuration, emit, clamp, cssFilter, defaultText,
+  store, projectDuration, emit, clamp, cssFilter, defaultText, clipRow,
 } from "./core.js";
 
 const RENDER_ORDER = ["t-video", "t-overlay", "t-text"];
@@ -170,7 +170,9 @@ export class Renderer {
     for (const trackId of RENDER_ORDER) {
       const track = store.project.tracks.find((t) => t.id === trackId);
       if (!track) continue;
-      for (const clip of track.clips) {
+      // Filas: la fila más alta se dibuja después (queda encima), como en CapCut
+      const ordered = track.clips.length > 1 ? [...track.clips].sort((a, b) => clipRow(a) - clipRow(b)) : track.clips;
+      for (const clip of ordered) {
         if (clip.hidden) continue;
         const local = time - clip.start;
         if (local < 0 || local >= clip.duration) continue;

@@ -2,6 +2,8 @@
    JC VIDEO PRO — Arranque y coordinación de la aplicación
    ============================================================ */
 
+import { initDictation } from "./dictation.js";
+import { initRecorder } from "./recorder.js";
 import {
   $, $$, store, on, emit, createProject, normalizeProject, ASPECTS, allClips,
   projectDuration, fmtTime, snapshot, splitClipAt, removeClip, duplicateClip,
@@ -38,6 +40,8 @@ async function boot() {
   initTimeline(renderer);
   initInspector(renderer);
   initClipBar(renderer);
+  initDictation();
+  initRecorder(renderer);
   initPanels();
   initPremium();
   initLicense();          // plan solo desde una licencia verificada con el servidor

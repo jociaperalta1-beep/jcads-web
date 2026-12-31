@@ -9,7 +9,9 @@ import {
 } from "./core.js";
 import { addMediaClip, removeMedia, mediaLabel, importAudioBlob } from "./media.js";
 import { generateAIVideo, estimateSeconds } from "./ai.js";
-import { voiceOptionsHTML, savedVoice, rememberVoice, addVoiceToProject, previewVoice, warmUpTTS } from "./voice.js";
+import { voiceOptionsHTML, savedVoice, rememberVoice, addVoiceToProject, previewVoice, stopPreview as stopVoicePreview, warmUpTTS, VOICE_OPTIONS } from "./voice.js";
+import { dictateButton } from "./dictation.js";
+import { recordPlaysVideo, setRecordPlaysVideo, recorderSupported } from "./recorder.js";
 import {
   FREE_LIBRARY, addFreeTrack, downloadFreeTrack, searchFreeMusic, searchITunes,
   creditText, needsCredit, fmtSeconds,
@@ -27,6 +29,7 @@ const TITLES = {
   media: "Medios",
   text: "Texto y títulos",
   audio: "Audio y música",
+  voice: "Voz: grabar o voz IA",
   effects: "Filtros y color",
   ai: "Herramientas IA",
 };
@@ -84,6 +87,13 @@ export function initPanels() {
   });
 
   body.addEventListener("click", onPanelClick);
+  body.addEventListener("change", (e) => {
+    if (e.target.id === "recPlayVideo") setRecordPlaysVideo(e.target.checked);
+    if (e.target.name === "voicePick") {
+      rememberVoice(e.target.value);
+      $$(".voice-opt").forEach((l) => l.classList.toggle("on", l.dataset.voice === e.target.value));
+    }
+  });
   body.addEventListener("keydown", (e) => {
     if (e.target.id === "musicQuery" && e.key === "Enter") {
       e.preventDefault();
@@ -131,6 +141,7 @@ export function renderPanel() {
   if (currentPanel === "media") body.innerHTML = mediaPanelHTML();
   else if (currentPanel === "text") body.innerHTML = textPanelHTML();
   else if (currentPanel === "audio") body.innerHTML = audioPanelHTML();
+  else if (currentPanel === "voice") body.innerHTML = voicePanelHTML();
   else if (currentPanel === "effects") body.innerHTML = effectsPanelHTML();
   else if (currentPanel === "ai") body.innerHTML = aiPanelHTML();
 }
@@ -182,6 +193,11 @@ function mediaCardHTML(media) {
 
 function textPanelHTML() {
   return `
+    <div class="ai-card" style="margin-bottom:12px">
+      <div class="dictate-head"><label>Escribí o dictá tu texto</label>${dictateButton("#quickText")}</div>
+      <textarea class="textarea" id="quickText" rows="2" placeholder="Ej: ¡Oferta solo por hoy!"></textarea>
+      <button class="btn primary wide" data-action="quick-text-add" style="margin-top:8px">+ Añadir texto en el cursor</button>
+    </div>
     <div class="side-label">Añadir texto en el cursor</div>
     <div class="chip-row">
       ${TEXT_PRESETS.map((p) => `<button class="chip" data-action="text-preset" data-preset="${p.key}">${p.label}</button>`).join("")}
@@ -216,10 +232,85 @@ function trackRowHTML(t) {
     </div>`;
 }
 
+const VOICE_SAMPLES = {
+  es: "Hola, esta es mi voz para tu video.",
+  en: "Hi! This is my voice for your video.",
+  pt: "Olá! Esta é a minha voz para o seu vídeo.",
+};
+let voicePreviewing = null;
+
+function voicePanelHTML() {
+  const sel = savedVoice();
+  const canRec = recorderSupported();
+  return `
+    <div class="ai-card rec-card">
+      <h3>🎤 Grabar mi voz</h3>
+      <p>Cuenta 3-2-1, el video se reproduce desde el cursor (${fmtTime(store.time)}) y vos hablás. La grabación queda en la pista <b>Voz</b>, se exporta con el video y la música baja sola mientras hablás.</p>
+      <button class="btn rec-big wide" data-action="record-voice" ${canRec ? "" : "disabled"}>🎤 Grabar voz</button>
+      ${canRec ? "" : `<p class="mini-help" style="color:#fca5a5">Este navegador no puede grabar audio. Probá con Chrome.</p>`}
+      <label class="brand-check" style="margin-top:8px"><input type="checkbox" id="recPlayVideo" ${recordPlaysVideo() ? "checked" : ""}> Reproducir el video mientras grabo</label>
+      <p class="mini-help">Consejo: usá auriculares para que la música del video no se grabe junto con tu voz.</p>
+    </div>
+
+    <div class="ai-card" style="margin-top:14px">
+      <h3>🗣️ Voz con IA (texto a voz)</h3>
+      <p>Escribí o dictá el texto, probá las voces y tocá «Añadir voz al video».</p>
+      <div class="field-row" style="margin-top:8px">
+        <div class="dictate-head"><label>Texto a narrar</label>${dictateButton("#voiceText")}</div>
+        <textarea class="textarea" id="voiceText" rows="3" placeholder="Escribe el texto para la voz en off..."></textarea>
+      </div>
+      <div class="side-label" style="margin-top:10px">Elegí una voz (▶ para escucharla)</div>
+      <div class="voice-list">
+        ${VOICE_OPTIONS.map((o) => `
+          <label class="voice-opt${o.id === sel ? " on" : ""}" data-voice="${o.id}">
+            <input type="radio" name="voicePick" value="${o.id}" ${o.id === sel ? "checked" : ""}>
+            <span class="voice-name">${escapeHtml(o.label)}</span>
+            <button type="button" class="btn tiny ghost" data-action="voice-try" data-voice="${o.id}" aria-label="Escuchar ${escapeHtml(o.label)}">▶ Probar</button>
+          </label>`).join("")}
+      </div>
+      <button class="btn primary wide" data-action="voice-panel-add" style="margin-top:10px">Añadir voz al video</button>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="voiceSubs" checked> Añadir también el subtítulo</label>
+    </div>
+  `;
+}
+
+async function tryVoice(voiceId, btn) {
+  if (voicePreviewing === voiceId) { stopVoicePreview(); voicePreviewing = null; resetTryButtons(); return; }
+  const lang = voiceId.slice(0, 2);
+  const typed = ($("#voiceText")?.value || "").trim();
+  const sample = typed ? typed.split(/(?<=[.!?])\s/)[0].slice(0, 160) : (VOICE_SAMPLES[lang] || VOICE_SAMPLES.es);
+  stopVoicePreview();
+  resetTryButtons();
+  voicePreviewing = voiceId;
+  if (btn) { btn.disabled = true; btn.textContent = "…"; }
+  try {
+    const audio = await previewVoice(sample, voiceId);
+    if (voicePreviewing !== voiceId) return;
+    if (btn) { btn.disabled = false; btn.textContent = "■ Parar"; }
+    audio.onended = () => { if (voicePreviewing === voiceId) { voicePreviewing = null; resetTryButtons(); } };
+  } catch (err) {
+    voicePreviewing = null;
+    resetTryButtons();
+    toast("No se pudo escuchar la voz, probá de nuevo. " + (err?.message ? "(" + err.message + ")" : ""), "err", 6000);
+  }
+}
+function resetTryButtons() {
+  $$("[data-action=voice-try]").forEach((b) => { b.disabled = false; b.textContent = "▶ Probar"; });
+}
+
+export function openVoicePanel() {
+  setPanel("voice");
+  if (window.innerWidth <= 980) $("#app")?.classList.add("show-panel");
+}
+
 function audioPanelHTML() {
   const audioList = [...store.media.values()].filter((m) => m.type === "audio");
   const it = musicState;
   return `
+    <div class="voice-shortcuts">
+      <button class="btn rec-big" data-action="record-voice">🎤 Grabar voz</button>
+      <button class="btn accent" data-action="goto-voice-panel">🗣️ Voz con IA (texto a voz)</button>
+    </div>
     <div class="import-row" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn primary" data-action="music-import-phone">📱 Subir música de mi teléfono</button>
     </div>
@@ -299,7 +390,7 @@ function aiPanelHTML() {
       <h3>🎬 Creador de Video & Imágenes</h3>
       <p>Describe tu idea para generar un vídeo completo con escenas e imágenes reales de Pollinations AI.</p>
       <div class="field-row" style="margin-top:8px">
-        <label>Idea o guion</label>
+        <div class="dictate-head"><label>Idea o guion</label>${dictateButton("#panelAiIdea", { big: true })}</div>
         <textarea class="textarea" id="panelAiIdea" rows="3" placeholder="Ej: Paisaje ciberespacial futurista con neón violeta..."></textarea>
       </div>
       <div class="field-row" style="margin-top:8px">
@@ -358,7 +449,7 @@ function aiPanelHTML() {
       <h3>🎙️ Guiones y Voz en Off con IA</h3>
       <p>Convierte texto en voz natural (MP3 real) que queda grabada en el video exportado.</p>
       <div class="field-row" style="margin-top:8px">
-        <label>Texto a narrar</label>
+        <div class="dictate-head"><label>Texto a narrar</label>${dictateButton("#panelVoiceText")}</div>
         <textarea class="textarea" id="panelVoiceText" rows="3" placeholder="Escribe el texto para la voz en off..."></textarea>
       </div>
       <div class="field-row" style="margin-top:8px">
@@ -401,7 +492,7 @@ export function openAiStudioModal() {
           <h3>Creador de Videos con IA</h3>
           <p>Describe tu idea y genera escenas reales con movimiento y títulos animados.</p>
           <div class="field-row" style="margin-top:10px">
-            <label>Idea o descripción amplia</label>
+            <div class="dictate-head"><label>Idea o descripción amplia</label>${dictateButton("#modalAiIdea", { big: true })}</div>
             <textarea class="textarea" id="modalAiIdea" rows="3" placeholder="Ej: Paisaje ciberespacial futurista con neón violeta y coches voladores..."></textarea>
           </div>
           <div class="field-row" style="margin-top:8px">
@@ -469,7 +560,7 @@ export function openAiStudioModal() {
           <h3>Guiones y Voz en Off con IA</h3>
           <p>Escribe tu guion: se crea una voz natural (MP3 real) que se añade a la pista <b>Voz</b> y suena en el video exportado.</p>
           <div class="field-row" style="margin-top:10px">
-            <label>Texto a narrar</label>
+            <div class="dictate-head"><label>Texto a narrar</label>${dictateButton("#modalVoiceText")}</div>
             <textarea class="textarea" id="modalVoiceText" rows="3" placeholder="Escribe el mensaje para la voz en off del video..."></textarea>
           </div>
           <div class="field-row" style="margin-top:8px">
@@ -619,6 +710,32 @@ function onPanelClick(e) {
   if (action.startsWith("music-") || action.startsWith("itunes-")) {
     e.preventDefault();
     onMusicAction(action, actionEl);
+    return;
+  }
+
+  if (action === "goto-voice-panel") { openVoicePanel(); return; }
+  if (action === "record-voice") return; // lo maneja recorder.js
+  if (action === "voice-try") {
+    e.preventDefault();
+    tryVoice(actionEl.dataset.voice, actionEl);
+    return;
+  }
+  if (action === "voice-panel-add") {
+    const voice = document.querySelector("input[name=voicePick]:checked")?.value || savedVoice();
+    stopVoicePreview(); voicePreviewing = null; resetTryButtons();
+    addVoiceFromUI($("#voiceText")?.value, voice, $("#voiceSubs")?.checked !== false, actionEl);
+    return;
+  }
+  if (action === "quick-text-add") {
+    const txt = ($("#quickText")?.value || "").trim();
+    if (!txt) { toast("Escribí o dictá un texto.", "err"); return; }
+    snapshot("Añadir texto");
+    const clip = createTextClip({ content: txt, start: store.time, duration: 4, y: 0.5 });
+    addClip("t-text", clip);
+    store.selection = { clipId: clip.id, trackId: "t-text" };
+    emit("selection", store.selection);
+    $("#quickText").value = "";
+    toast("Texto añadido en " + fmtTime(clip.start) + ".", "ok");
     return;
   }
 

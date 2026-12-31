@@ -1045,3 +1045,145 @@ input[type="color"] {
 .brand-box .text-input { width: 100%; box-sizing: border-box; }
 /* Celular: para el plan Gratis «Mi marca» se muestra compacto (solo título + insignia Premium) */
 @media (max-width: 640px) { .brand-box.locked .brand-grid { display: none; } .brand-box.locked .brand-head { margin-bottom: 0; } }
+
+/* ============================================================
+   2026-12-31b — Línea de tiempo estilo CapCut
+   Filas múltiples (Textos 2, Audio 2…), arrastre libre en 2D con copia flotante,
+   fila destino resaltada, imán visible, filas nuevas al arrastrar, pellizcar = zoom.
+   ============================================================ */
+.tl-lane.newrow, .tl-head.newrow {
+  height: 0; margin: 0; border: 0; overflow: hidden; opacity: 0;
+  transition: height .16s ease, margin .16s ease, opacity .16s ease;
+}
+.tl-lane.newrow .newrow-label {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; color: #7dd3fc; white-space: nowrap; pointer-events: none;
+}
+.timeline-body.tl-drag.drag-kind-text .newrow[data-track="t-text"],
+.timeline-body.tl-drag.drag-kind-audio .newrow[data-track="t-audio"],
+.timeline-body.tl-drag.drag-kind-audio .newrow[data-track="t-voice"],
+.timeline-body.tl-drag.drag-kind-video .newrow[data-track="t-overlay"],
+.timeline-body.tl-drag.drag-kind-image .newrow[data-track="t-overlay"] {
+  height: var(--track-h); margin: 3px 0; opacity: 1;
+}
+.timeline-body.tl-drag .tl-lane.newrow { border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 8px; background: rgba(56, 189, 248, 0.04); }
+.timeline-body.tl-drag .tl-head.newrow { color: #7dd3fc; }
+.tl-lane.hover-target {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+}
+.tl-clip.drag-source { opacity: 0.32; outline: 1px dashed rgba(255, 255, 255, 0.6); outline-offset: -2px; transform: none !important; box-shadow: none !important; }
+.tl-clip.pressing { transform: scale(0.97); transition: transform .25s ease; }
+.tl-ghost {
+  position: absolute !important; z-index: 9; pointer-events: none; bottom: auto !important;
+  height: calc(var(--track-h) - 6px); opacity: 0.95;
+  transform: scale(1.04); transform-origin: center;
+  box-shadow: 0 0 0 2px #f0abfc, 0 12px 28px rgba(0, 0, 0, 0.6) !important;
+}
+.tl-ghost-time {
+  position: absolute; top: -1px; right: 4px; z-index: 5; font-size: 9px; font-weight: 700;
+  background: rgba(0, 0, 0, 0.65); color: #fff; padding: 1px 5px; border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.tl-drop {
+  position: absolute; top: 3px; bottom: 3px; z-index: 2; pointer-events: none;
+  border: 2px dashed #38bdf8; border-radius: 8px; background: rgba(56, 189, 248, 0.14);
+}
+.tl-snapline {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; z-index: 8;
+  background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.9); pointer-events: none;
+}
+.tl-snapline[hidden] { display: none; }
+html.tl-dragging, html.tl-dragging body { overscroll-behavior: none; }
+html.tl-dragging .tl-scroll { scroll-behavior: auto; }
+
+/* Dedo: deslizar sobre los clips desplaza la línea; mantener el dedo = mover (lo maneja el JS).
+   Los bordes del clip elegido son anchos y se agarran al instante. */
+@media (pointer: coarse), (max-width: 640px) {
+  .tl-clip, .tl-clip.selected { touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .tl-clip.selected .clip-trim { width: 30px; touch-action: none; }
+  .tl-clip.selected .clip-label { padding-left: 34px; padding-right: 34px; }
+  .tl-clip.selected .clip-badge { left: 34px; }
+  .tl-scroll { touch-action: pan-x pan-y; }
+}
+
+/* Celular: la vista previa queda FIJA arriba mientras editas la línea de tiempo */
+@media (max-width: 640px) {
+  .app { display: flex !important; flex-direction: column; }
+  .workspace { display: contents !important; }
+  .topbar { order: 0; flex: 0 0 52px; height: 52px; }
+  .stage {
+    order: 1; position: sticky; top: 52px; z-index: 60;
+    background: #0a0718; border-bottom: 1px solid var(--line-strong);
+    transition: height .2s ease;
+  }
+  .app.has-clipbar .stage, .app.tl-focus .stage { height: 36dvh !important; min-height: 220px !important; }
+  .app.has-clipbar.show-inspector .stage { height: 30dvh !important; min-height: 190px !important; }
+  .inspector { order: 2; }
+  .rail { order: 3; }
+  .timeline { order: 4; }
+  .side-panel { order: 5; }
+}
+
+/* 2026-12-31b: dictado 🎤 Hablar, grabar voz, panel Voz */
+.dictate-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.dictate-head label, .dictate-head h4 { margin: 0; }
+.dictate-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.12); color: #e0f2fe; cursor: pointer;
+}
+.dictate-btn.big { padding: 10px 16px; font-size: 15px; min-height: 44px; background: linear-gradient(135deg, #7c3aed, #0ea5e9); border-color: transparent; color: #fff; }
+.dictate-btn.recording { background: #dc2626 !important; border-color: #fecaca !important; color: #fff; animation: recPulse 1.1s infinite; }
+@keyframes recPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+
+.voice-shortcuts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.voice-shortcuts .btn { flex: 1 1 140px; min-height: 48px; font-size: 14px; font-weight: 700; }
+.btn.rec-big {
+  min-height: 54px; font-size: 16px; font-weight: 800; color: #fff; border: none;
+  background: linear-gradient(135deg, #e11d48, #f97316); border-radius: 14px;
+}
+.btn.rec-big[disabled] { opacity: .5; }
+.voice-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.voice-opt {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); cursor: pointer; font-size: 12.5px;
+}
+.voice-opt.on { border-color: rgba(124, 58, 237, 0.8); background: rgba(124, 58, 237, 0.16); }
+.voice-opt .voice-name { flex: 1; min-width: 0; }
+.voice-opt .btn { min-width: 78px; min-height: 34px; }
+
+.rec-overlay {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
+  padding: 10px 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.rec-overlay[hidden] { display: none; }
+.rec-bar {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; width: min(520px, 100%);
+  padding: 12px 14px; border-radius: 16px; background: rgba(15, 12, 34, 0.97);
+  border: 1px solid var(--line-strong); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.rec-bar.recording { border-color: rgba(239, 68, 68, 0.7); }
+.rec-msg { flex: 1; font-size: 14px; }
+.rec-dot { width: 14px; height: 14px; border-radius: 50%; background: #ef4444; animation: recPulse 1.1s infinite; flex: none; }
+.btn.rec-stop { min-height: 50px; min-width: 120px; font-size: 16px; font-weight: 800; background: #ef4444; color: #fff; border: none; border-radius: 12px; }
+.rec-count {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 30; pointer-events: none;
+  font-size: min(30vw, 160px); font-weight: 900; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.8);
+}
+.rec-count[hidden] { display: none; }
+.rec-count.pop { animation: recPop .8s ease-out; }
+@keyframes recPop { 0% { transform: scale(1.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(.9); opacity: .2; } }
+.stage-canvas { position: relative; }
+/* La vista previa fija (sticky) necesita que body/html no sean contenedores de scroll propios */
+@media (max-width: 640px) {
+  html { overflow-x: clip !important; overflow-y: visible !important; }
+  body { overflow: visible !important; overflow-x: clip !important; }
+}
+.field-row:has(> .dictate-head) { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; }
+.field-row:has(> .dictate-head) > .textarea, .field-row:has(> .dictate-head) > textarea { width: 100%; box-sizing: border-box; max-width: none; }
+.dictate-head label { white-space: normal; }
+.dictate-btn { max-width: 100%; white-space: nowrap; }
+.dictate-btn.big span { overflow: hidden; text-overflow: ellipsis; }
+.dictate-head:has(.dictate-btn.big) { flex-direction: column; align-items: stretch; }
+.dictate-btn.big { justify-content: center; width: 100%; box-sizing: border-box; }

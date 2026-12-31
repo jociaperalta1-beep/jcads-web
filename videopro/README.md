@@ -47,6 +47,11 @@ En la ventana «Exportar»: subir logo propio (se guarda en este navegador, PNG 
 |---|---|
 | Importar videos, fotos y audio (no se suben a Internet) | ✅ |
 | Línea de tiempo multipista, mover, recortar, dividir, duplicar | ✅ |
+| Línea de tiempo estilo CapCut en el celular: mantener el dedo ~¼ s (vibra) y arrastrar en 2D (tiempo + fila), filas múltiples (Textos 2, Audio 2…, Superposición 2), fila nueva al soltar debajo de la última, imán al cursor y bordes, auto-desplazamiento en los bordes, pellizcar = zoom | ✅ |
+| Vista previa fija arriba en el celular mientras editas la línea de tiempo | ✅ |
+| 🎤 Grabar voz con el micrófono (3-2-1, el video suena desde el cursor, clip en pista Voz, WAV, se exporta, la música baja al 30 %) | ✅ |
+| 🎤 Hablar (dictado por voz) en la idea del video IA, guion de voz IA, texto rápido y texto del clip | ✅ Chrome/Android (Web Speech API) |
+| Panel «Voz»: grabar + voz IA con botón ▶ Probar en cada voz | ✅ |
 | Textos animados, filtros, velocidad, volumen, fundidos | ✅ |
 | Formatos TikTok, Reels, Shorts, YouTube, Instagram, Facebook | ✅ |
 | Exportación real (WebM o MP4 según el navegador), 4K en Premium | ✅ |
@@ -92,3 +97,12 @@ js/*.js               Editor: medios, línea de tiempo, render, exportación, IA
 ## Publicar una nueva versión
 
 Copiar los archivos (sin `.git`, `INICIAR.bat`, `package.json`) a la carpeta `videopro/` del repo `jcads-web` y subir. Cambiar `CACHE` en `sw.js` no es obligatorio (la app usa red primero).
+
+## Línea de tiempo (filas) — detalles técnicos (2026-12-31b)
+
+- Cada clip de Superposición, Textos, Voz y Audio tiene `row` (0, 1, 2…; ausente = 0). Video principal no tiene filas (solo se reordena a los costados).
+- Las filas vacías se quitan solas (`compactRows`). Al añadir un clip que se encima con otro en la misma fila, va a la primera fila libre.
+- Dibujo/exportación: dentro de cada pista, la fila más alta se dibuja encima. Todas las filas de audio suenan juntas (mezcla).
+- Dedo: deslizar = desplazar; mantener ~250 ms = levantar el clip (copia flotante + fila destino resaltada + línea amarilla del imán); bordes gruesos del clip elegido = recortar al instante; dos dedos = zoom.
+- Límite: el arrastre usa Pointer Events + `touchmove` con `preventDefault`; en navegadores muy viejos sin Pointer Events no funciona (usar los botones ◀ ▶ de la barra del clip).
+- Dictado: usa el reconocimiento de voz de Chrome (envía el audio a Google); en navegadores sin Web Speech API muestra «Tu navegador no permite dictado; probá con Chrome».
