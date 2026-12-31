@@ -1187,3 +1187,42 @@ html.tl-dragging .tl-scroll { scroll-behavior: auto; }
 .dictate-btn.big span { overflow: hidden; text-overflow: ellipsis; }
 .dictate-head:has(.dictate-btn.big) { flex-direction: column; align-items: stretch; }
 .dictate-btn.big { justify-content: center; width: 100%; box-sizing: border-box; }
+
+/* ============================================================
+   2026-12-31c — PC/notebook (> 640 px): línea de tiempo COMPLETA, estilo editor.
+   Antes la línea de tiempo tenía un alto fijo (316 px) y solo se veían 2–3 pistas;
+   las demás quedaban escondidas en una cajita con scroll propio.
+   Ahora: barra arriba (fija) · vista previa con alto fijo · línea de tiempo con TODAS
+   las filas (crece con Textos 2, Audio 2…) · anuncio debajo, en su propio espacio.
+   La página entera baja con la ruedita del mouse.
+   ============================================================ */
+@media (min-width: 641px) {
+  :root { --ws-h: clamp(400px, calc(100dvh - 330px), 620px); }
+  /* El scroll lo hace la ventana (no el body), así la barra superior queda fija arriba */
+  html { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  body { height: auto; min-height: 100%; overflow: visible !important; }
+  .app {
+    height: auto !important; min-height: 100dvh; overflow: visible;
+    grid-template-rows: 58px var(--ws-h) auto !important;
+  }
+  .topbar { position: sticky; top: 0; z-index: 80; height: 58px; background: #0a0718; }
+  .workspace { position: relative; height: var(--ws-h); min-height: 0; overflow: hidden; }
+  .stage, .side-panel, .rail { min-height: 0; }
+  .timeline { min-height: auto; position: relative; z-index: 1; }
+  .timeline-body { flex: 0 0 auto; height: auto !important; }
+  .tl-heads { overflow: visible; }
+  .tl-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior: auto; }
+  .tl-content { height: auto; }
+  .ad-dock { position: relative; z-index: 0; clear: both; padding-top: 14px; }
+  html.tl-dragging body { -webkit-user-select: none; user-select: none; } /* arrastrar no pinta texto */
+}
+/* Pantallas medianas: Propiedades se abre DENTRO del área de la vista previa (nunca encima de la línea de tiempo) */
+@media (min-width: 641px) and (max-width: 1220px) {
+  .inspector { position: absolute; top: 0; bottom: 0; right: 0; }
+}
+@media (min-width: 641px) and (max-width: 980px) {
+  :root { --ws-h: clamp(380px, calc(100dvh - 320px), 600px); }
+  .app { grid-template-rows: 54px var(--ws-h) auto !important; }
+  .topbar { height: 54px; }
+  .inspector { width: min(340px, 92vw); }
+}

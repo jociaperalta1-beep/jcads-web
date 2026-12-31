@@ -638,10 +638,14 @@ function startAutoScroll() {
         const stage = document.getElementById("stage");
         const sr = stage?.getBoundingClientRect();
         const sticky = stage && getComputedStyle(stage).position === "sticky";
-        const visibleTop = Math.max(r.top, sticky && sr ? sr.bottom : 0, 0);
+        // PC: la barra superior queda fija arriba; el borde útil empieza debajo de ella
+        const bar = document.querySelector(".topbar");
+        const barSticky = bar && getComputedStyle(bar).position === "sticky";
+        const visibleTop = Math.max(r.top, sticky && sr ? sr.bottom : 0, barSticky ? bar.getBoundingClientRect().bottom : 0, 0);
         const vh = window.innerHeight;
-        if (goingD && drag.lastY > vh - edge) dy = Math.ceil((drag.lastY - (vh - edge)) / 4);
-        else if (goingU && drag.lastY < visibleTop + edge && window.scrollY > 0 && r.top < visibleTop) dy = -Math.ceil((visibleTop + edge - drag.lastY) / 4);
+        const wEdge = drag.touch ? edge : 56; // con mouse, zona de auto-desplazamiento más generosa
+        if (goingD && drag.lastY > vh - wEdge) dy = Math.ceil((drag.lastY - (vh - wEdge)) / 4);
+        else if (goingU && drag.lastY < visibleTop + wEdge && window.scrollY > 0 && r.top < visibleTop) dy = -Math.ceil((visibleTop + wEdge - drag.lastY) / 4);
         if (dy) window.scrollBy(0, dy);
       }
     }

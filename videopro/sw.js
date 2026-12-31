@@ -5,7 +5,8 @@
    Nunca guarda la API de pagos/licencias ni los anuncios (son de otros dominios).
    ============================================================ */
 
-const CACHE = "jcvp-v14"; // v14 (2026-12-31b): línea de tiempo estilo CapCut (filas, arrastre 2D, pellizcar), vista previa fija, grabar voz, dictado
+const CACHE = "jcvp-v15"; // v15 (2026-12-31c): PC — línea de tiempo completa (todas las filas), la página baja con la ruedita, anuncio debajo
+// prev: // v14 (2026-12-31b): línea de tiempo estilo CapCut (filas, arrastre 2D, pellizcar), vista previa fija, grabar voz, dictado
 // prev: // v13 (2026-12-31): pago manual, banner 300x250 plan Gratis, «Mi marca» Premium
 // prev: // v12 (2026-12-26): PC se desplaza con la ruedita
 // prev: // v9 (2026-12-11): celular se desliza arriba/abajo, todas las pistas visibles
@@ -16,7 +17,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=20261231b",
+  "./css/app.css?v=20261231c",
   "./js/config.js",
   "./js/ads-config.js",
   "./js/core.js",
@@ -32,7 +33,7 @@ const ASSETS = [
   "./js/panels.js",
   "./js/premium.js",
   "./js/brand.js",
-  "./js/main.js?v=20261231b",
+  "./js/main.js?v=20261231c",
   "./assets/binance-qr.png",
   "./js/license.js",
   "./js/monetization.js",
