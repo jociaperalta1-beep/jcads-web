@@ -368,8 +368,11 @@ if("mediaSession" in navigator){try{
 }catch(e){}}
 
 /* ventanita aparte: sigue sonando aunque navegues por otras páginas */
+var HK="jcads_radio_handoff"; /* la ventanita recibe la radio exacta que sonaba */
 $("miniBtn").onclick=function(){
- var u=location.pathname+"?"+qs({mini:1,lang:L,id:cur?cur.stationuuid:null});
+ var hs=cur?{stationuuid:cur.stationuuid,name:cur.name,url_resolved:cur.url_resolved,favicon:cur.favicon,countrycode:cur.countrycode,country:cur.country,state:cur.state,tags:cur.tags,bitrate:cur.bitrate}:null;
+ if(hs) try{localStorage.setItem(HK,JSON.stringify({s:hs,ts:Date.now()}))}catch(e){}
+ var u=location.pathname+"?"+qs({mini:1,lang:L,id:hs?hs.stationuuid:null,u:hs?hs.url_resolved:null,n:hs?(hs.name||"").trim():null,f:hs&&hs.favicon&&/^https:/.test(hs.favicon)?hs.favicon:null,cc:hs?hs.countrycode:null});
  var w=window.open(u,"jcads_radio","width=420,height=640,menubar=no,toolbar=no,location=no,status=no");
  if(!w){$("err").textContent=t.popup;return;}
  if(playing){audio.pause(); audio.removeAttribute("src"); audio.load(); setPlaying(false);}
@@ -390,8 +393,22 @@ function rotateAd(){
 
 /* inicio */
 loadWorld(""); loadChr("");
-var id=(/[?&]id=([0-9a-f-]{36})/.exec(location.search)||[])[1];
-if(id){ api("stations/byuuid/"+id).then(function(r){ if(r&&r[0]&&/^https:/.test(r[0].url_resolved)){ lists.X=[r[0]]; cur=r[0]; curList="W"; curIdx=-1; info(r[0]); if(MINI){ audio.src=r[0].url_resolved; audio.play().then(function(){setPlaying(true)}).catch(function(){}); } } }).catch(function(){}); }
+function qp(k){var m=new RegExp("[?&]"+k+"=([^&#]*)").exec(location.search); if(!m) return ""; try{return decodeURIComponent(m[1].replace(/\+/g," "))}catch(e){return ""}}
+function startWith(st){ if(!st||!/^https:/.test(st.url_resolved||"")) return false; lists.X=[st]; cur=st; curList="W"; curIdx=-1; info(st); if(MINI){ audio.src=st.url_resolved; audio.play().then(function(){setPlaying(true)}).catch(function(){}); } return true; }
+function localStation(sid){ /* radios de JC ADS (mundo + cristianas de todos los idiomas) y favoritas */
+ var all=PIN.W.slice(); for(var k in PIN.C) all=all.concat(PIN.C[k]||[]); all=all.concat(FAV);
+ for(var i=0;i<all.length;i++) if(all[i]&&all[i].stationuuid===sid) return all[i];
+ return null;
+}
+(function(){
+ var sid=qp("id"); if(!sid) return;
+ var st=null;
+ if(MINI){ try{var h=JSON.parse(localStorage.getItem(HK)||"null"); if(h&&h.s&&h.s.stationuuid===sid) st=h.s;}catch(e){} }
+ if(!st){ var su=qp("u"); if(/^https:/.test(su)) st={stationuuid:sid,name:qp("n")||sid,url_resolved:su,favicon:qp("f"),countrycode:qp("cc"),tags:"",bitrate:0}; }
+ if(!st) st=localStation(sid);
+ if(startWith(st)) return;
+ if(/^[0-9a-f-]{36}$/.test(sid)) api("stations/byuuid/"+sid).then(function(r){ if(r&&r[0]) startWith(r[0]); }).catch(function(){});
+})();
 })();
 </script>
 <script async src="https://jcads.onrender.com/ads/jcads.js"></script>
