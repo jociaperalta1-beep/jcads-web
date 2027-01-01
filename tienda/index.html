@@ -70,116 +70,144 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
-   "name": "Self-Cleaning Pet Slicker Brush",
-   "cat": "Home",
-   "price": 5.92,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1c15f31eef044de2864808893d48ddb97.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4S5ByMc"
+  "name": "Mini Electric Garlic Chopper USB Rechargeable",
+  "cat": "Kitchen",
+  "price": 14.53,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S27b2e72b82854208b1f1f4ac24019953f.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4EfUwSY"
  },
  {
-   "name": "2-in-1 Grip Flip Spatula Tongs",
-   "cat": "Kitchen",
-   "price": 8.35,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0d9c10edefa2462c836e0f242fcbd2b9A.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3N6uXpK"
+  "name": "Foldable 65W GaN 3-Port USB-C Travel Charger",
+  "cat": "Phone Accessories",
+  "price": 6.7,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb2ef10e7b6ba4fc8acc73318407ac181B.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2RXuKdA"
  },
  {
-   "name": "2-in-1 Glass Oil Sprayer Bottle 16oz",
-   "cat": "Kitchen",
-   "price": 6.73,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5f45847adb264e5a81dee44f77f26000B.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4Crnwy8"
+  "name": "Foldable Bluetooth Keyboard with Touchpad",
+  "cat": "Electronics",
+  "price": 6.32,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5359254f370e490086940e67939880d7B.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3EdFePE"
  },
  {
-   "name": "Kids Cotton Long Johns Set",
-   "cat": "Kids 2-7",
-   "price": 7.16,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Saece59078ec842b383a18d14270ce002u.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3lgxU9S"
+  "name": "Press Soap Dispenser Dish Brush Box",
+  "cat": "Home",
+  "price": 12.89,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S832781ba6c1e44b8afa1f2b1258d9195n.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3kGQOsc"
  },
  {
-   "name": "Men Basic Cotton T-Shirt",
-   "cat": "Men",
-   "price": 10.87,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S21bb8241d3264e4998cd225923ee0280i.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4DgXGwM"
+  "name": "Self-Cleaning Pet Slicker Brush",
+  "cat": "Home",
+  "price": 5.92,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1c15f31eef044de2864808893d48ddb97.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4S5ByMc"
  },
  {
-   "name": "Men Breathable Knit Sneakers",
-   "cat": "Shoes",
-   "price": 19.06,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc7ae6ccf8934472a89e76da4f18b7a99q.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4L0Lst6"
+  "name": "2-in-1 Grip Flip Spatula Tongs",
+  "cat": "Kitchen",
+  "price": 8.35,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0d9c10edefa2462c836e0f242fcbd2b9A.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3N6uXpK"
  },
  {
-   "name": "Lucky Miner LG07 11MH/s Scrypt Miner",
-   "cat": "Crypto Mining",
-   "price": 41.86,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sedef9cf5de5c40e2a15a4e30a6a111cc1.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4ogeQay"
+  "name": "2-in-1 Glass Oil Sprayer Bottle 16oz",
+  "cat": "Kitchen",
+  "price": 6.73,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5f45847adb264e5a81dee44f77f26000B.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4Crnwy8"
  },
  {
-   "name": "Women's Turtleneck Cardigan Sweater",
-   "cat": "Women",
-   "price": 36.66,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S30d2731cb9234ccdb564bf74144116acI.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3nGc6zE"
+  "name": "Kids Cotton Long Johns Set",
+  "cat": "Kids 2-7",
+  "price": 7.16,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Saece59078ec842b383a18d14270ce002u.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3lgxU9S"
  },
  {
-   "name": "Stainless Steel Cuff Earrings",
-   "cat": "Jewelry",
-   "price": 3.84,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf9579ef5729b41528f9a5899fad48e49r.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3oirmgu"
+  "name": "Men Basic Cotton T-Shirt",
+  "cat": "Men",
+  "price": 10.87,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S21bb8241d3264e4998cd225923ee0280i.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4DgXGwM"
  },
  {
-   "name": "Custom Cotton Tee (Add Your Print)",
-   "cat": "Teens 10-18",
-   "price": 11.57,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90a1785ab235488aa2216b957aa43991k.png_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c30aHFve"
+  "name": "Men Breathable Knit Sneakers",
+  "cat": "Shoes",
+  "price": 19.06,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sc7ae6ccf8934472a89e76da4f18b7a99q.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4L0Lst6"
  },
  {
-   "name": "Kids Striped Tee and Shorts 2-Piece Set",
-   "cat": "Kids 2-7",
-   "price": 9.50,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S50e1bdad29174bbc9d638b74024a1f79J.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3z9FUKM"
+  "name": "Lucky Miner LG07 11MH/s Scrypt Miner",
+  "cat": "Crypto Mining",
+  "price": 41.86,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sedef9cf5de5c40e2a15a4e30a6a111cc1.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4ogeQay"
  },
  {
-   "name": "Poco X8 Pro Full Glue Tempered Glass + Lens Film",
-   "cat": "Phone Accessories",
-   "price": 6.20,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S907324fae5d3451da28a3f7ea108e667p.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3UDNOxW"
+  "name": "Women's Turtleneck Cardigan Sweater",
+  "cat": "Women",
+  "price": 36.66,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S30d2731cb9234ccdb564bf74144116acI.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3nGc6zE"
  },
  {
-   "name": "Portable Stainless Steel Cutlery Set with Box",
-   "cat": "Home",
-   "price": 13.24,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S37edb48449cc4c14be537930e1bbf190d.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3hV3Duc"
+  "name": "Stainless Steel Cuff Earrings",
+  "cat": "Jewelry",
+  "price": 3.84,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sf9579ef5729b41528f9a5899fad48e49r.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3oirmgu"
  },
  {
-   "name": "Dragon Print Cheongsam Mini Dress",
-   "cat": "Women",
-   "price": 14.89,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa84b9427b95446568db0875f62ab2c58c.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3A1Egd6"
+  "name": "Custom Cotton Tee (Add Your Print)",
+  "cat": "Teens 10-18",
+  "price": 11.57,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S90a1785ab235488aa2216b957aa43991k.png_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c30aHFve"
  },
  {
-   "name": "Butterfly Sterling Silver Ring",
-   "cat": "Jewelry",
-   "price": 5.01,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb62e170f390844259457c1a13fff21c73.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c4oEtJw0"
+  "name": "Kids Striped Tee and Shorts 2-Piece Set",
+  "cat": "Kids 2-7",
+  "price": 9.5,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S50e1bdad29174bbc9d638b74024a1f79J.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3z9FUKM"
  },
  {
-   "name": "Men Cotton Long Sleeve Tee (Mountain Print)",
-   "cat": "Men",
-   "price": 14.71,
-   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4be7fb1283a14193ac7796706c1935cd0.jpg_480x480.jpg",
-   "link": "https://s.click.aliexpress.com/e/_c3GDEdFS"
+  "name": "Poco X8 Pro Full Glue Tempered Glass + Lens Film",
+  "cat": "Phone Accessories",
+  "price": 6.2,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S907324fae5d3451da28a3f7ea108e667p.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3UDNOxW"
+ },
+ {
+  "name": "Portable Stainless Steel Cutlery Set with Box",
+  "cat": "Home",
+  "price": 13.24,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S37edb48449cc4c14be537930e1bbf190d.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3hV3Duc"
+ },
+ {
+  "name": "Dragon Print Cheongsam Mini Dress",
+  "cat": "Women",
+  "price": 14.89,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa84b9427b95446568db0875f62ab2c58c.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3A1Egd6"
+ },
+ {
+  "name": "Butterfly Sterling Silver Ring",
+  "cat": "Jewelry",
+  "price": 5.01,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb62e170f390844259457c1a13fff21c73.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c4oEtJw0"
+ },
+ {
+  "name": "Men Cotton Long Sleeve Tee (Mountain Print)",
+  "cat": "Men",
+  "price": 14.71,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S4be7fb1283a14193ac7796706c1935cd0.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3GDEdFS"
  },
  {
   "name": "NerdQaxe++ Home Solo Miner 9.6TH/s",
@@ -191,7 +219,7 @@ const PRODUCTS=[
  {
   "name": "NerdQaxe++ Solo Miner 4.8TH/s",
   "cat": "Crypto Mining",
-  "price": 377.40,
+  "price": 377.4,
   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb3ec307d64454389ac443f2937893c86o.jpg_480x480.jpg",
   "link": "https://s.click.aliexpress.com/e/_c3VETwfm"
  },
@@ -254,7 +282,7 @@ const PRODUCTS=[
  {
   "name": "HAYLOU Solar Ultra GPS Smartwatch",
   "cat": "Electronics",
-  "price": 50.40,
+  "price": 50.4,
   "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sd4011134d9044f8eacf6bac8b776bcb3L.jpg_480x480.jpg",
   "link": "https://s.click.aliexpress.com/e/_c2RkI0Rm"
  },
