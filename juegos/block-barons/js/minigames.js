@@ -1,6 +1,6 @@
 /* BLOCK BARONS — 3 minijuegos arcade originales (canvas 360×640 lógico, táctil + teclado):
    overclock (reflejos/tiempo), stack (apilar bloques), memory (memoria de pares). Devuelven el puntaje; el servidor lo recorta. */
-import { drawMiner, MP } from "./room.js";
+import { drawMiner, MP } from "./room.js?v=2";
 import { sfx, vibrate } from "./audio.js";
 const LW = 360, LH = 640;
 const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };

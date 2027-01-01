@@ -53,10 +53,11 @@ a{color:var(--cy)}
 .note{background:rgba(255,212,71,.1);border:1px solid rgba(255,212,71,.35);border-radius:12px;padding:10px 12px;font-size:14px}
 /* sala */
 .roomwrap{position:relative;flex:0 0 auto;background:#07031a;border-bottom:1px solid var(--line)}
-#room{display:block;width:100%;aspect-ratio:3/2;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
-.roomwrap .edit{position:absolute;right:8px;bottom:8px;background:rgba(10,6,30,.78)}
+#room{display:block;width:100%;aspect-ratio:5/4;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
+.roomwrap .edit{position:absolute;right:8px;top:8px;background:rgba(10,6,30,.82);padding:6px 11px;font-size:12px}
 .leaguechip{position:absolute;left:8px;top:8px;font-size:12px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:10px;background:rgba(10,6,30,.8);border:1px solid var(--c,#cd7f32);color:var(--c,#cd7f32);text-shadow:0 0 8px var(--c,#cd7f32)}
 @media (min-height:760px){#room{max-height:46vh}}
+@media (min-width:560px){#room{width:min(100%,calc(46vh*1.6));aspect-ratio:8/5;margin:0 auto}.roomwrap{background:radial-gradient(ellipse at center,#1d1040,#07031a 70%)}}
 .block{display:flex;gap:14px;align-items:center}
 .ring{position:relative;width:104px;height:104px;flex:0 0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -213,4 +214,20 @@ summary{cursor:pointer;font-weight:800}details p{margin:8px 0 2px;color:#d8d5ff;
 #fly{position:fixed;inset:0;pointer-events:none;z-index:35}
 .flyc{position:absolute;font-weight:900;color:var(--gold);text-shadow:0 0 10px var(--gold),2px 2px 0 #7a2bff;font-size:22px;animation:flyup 1.6s ease-out forwards}
 @keyframes flyup{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
+@media (max-width:440px){.chips{flex-wrap:nowrap;gap:4px}.chip{font-size:12px;padding:4px 7px 4px 6px}}
 @media (max-width:370px){.chip{font-size:11px;padding:3px 7px}.logo{font-size:13px}.cards{grid-template-columns:1fr 1fr}}
+
+/* Oficina 2027-01-02: tienda premium */
+.tabs button.ptab{color:#1a0f00;background:linear-gradient(90deg,#ffd447,#ff9a3c);border-color:#ffd447}
+.tabs button.ptab.on{color:#1a0f00;background:linear-gradient(90deg,#fff08a,#ffb35a);box-shadow:0 0 14px rgba(255,212,71,.55)}
+.phero{grid-column:1/-1;border-radius:18px;padding:16px;background:linear-gradient(135deg,#3c178a 0%,#8a1f7a 55%,#ff9a3c 130%);border:1px solid rgba(255,212,71,.55);box-shadow:0 0 28px rgba(255,79,216,.25);position:relative;overflow:hidden}
+.phero h3{margin:0 0 4px;font-size:18px;letter-spacing:.04em}.phero p{margin:0;font-size:13px;opacity:.9}
+.phero:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,140,.5),transparent 70%)}
+.psec{grid-column:1/-1;margin:14px 2px 2px}.psec h3{margin:0;font-size:15px;color:var(--yl);letter-spacing:.03em}.psec p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.card .tier{position:absolute;left:8px;top:8px;font-size:10px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:#fff}
+.card .tier.t2{border-color:#4ff3ff;color:#4ff3ff}.card .tier.t3{border-color:#ff4fd8;color:#ff4fd8}.card .tier.t4{border-color:#ffd447;color:#ffd447;box-shadow:0 0 10px rgba(255,212,71,.4)}
+.card .jcd{display:block;margin:2px 0 8px;font-size:12px;font-weight:800;color:#6dff8e}.card .jcd small{display:block;font-weight:600;color:var(--mut);font-size:10px}
+.card.big{border-color:rgba(255,212,71,.6);background:linear-gradient(180deg,rgba(255,212,71,.12),rgba(255,79,216,.08))}
+.noads{grid-column:1/-1;display:flex;gap:12px;align-items:center;border-radius:16px;padding:14px;border:1px dashed #ff4fd8;background:rgba(255,79,216,.08)}
+.noads b{font-size:15px}.noads p{margin:2px 0 0;font-size:12px;color:var(--mut)}.noads .btn{flex:0 0 auto;margin-left:auto}
+.shopfoot{margin:14px 4px 8px;line-height:1.35}

@@ -14,7 +14,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/bb.css?v=1">
+<link rel="stylesheet" href="css/bb.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -54,6 +54,9 @@
           <div class="pwrow"><span data-t="permPower"></span><b id="pwPerm">0</b></div>
           <div class="pwrow"><span data-t="tempPower"></span><b id="pwTemp" class="cy">0</b></div>
           <div class="pwrow"><span data-t="bonusPower"></span><b id="pwBonus" class="gr">0 %</b></div>
+          <div class="pwrow"><span data-t="equipRow"></span><b id="pwEquip" class="gr">0 %</b></div>
+          <div class="pwrow" id="pwThRow" hidden><span data-t="thRow"></span><b id="pwTh" class="gold">0</b></div>
+          <div class="pwrow"><span data-t="plugsRow"></span><b id="pwPlugs">0/0</b></div>
           <div class="bar"><u id="lgBar"></u></div><small class="muted" id="lgNext"></small>
         </div>
         <div class="panel"><h3 data-t="lastBlocks"></h3><div id="recent"></div><p class="muted small" data-t="activeRule"></p></div>
@@ -80,13 +83,15 @@
     <!-- TIENDA -->
     <section class="view" id="v-shop" hidden>
       <nav class="tabs" id="shopTabs">
-        <button data-tab="miners" data-t="tMiners"></button><button data-tab="racks" data-t="tRacks"></button>
+        <button data-tab="premium" data-t="tPremium" class="ptab"></button><button data-tab="miners" data-t="tMiners"></button><button data-tab="racks" data-t="tRacks"></button>
+        <button data-tab="power" data-t="tPower"></button><button data-tab="cooling" data-t="tCooling"></button><button data-tab="furniture" data-t="tFurn"></button>
         <button data-tab="decor" data-t="tDecor"></button><button data-tab="skins" data-t="tSkins"></button>
         <button data-tab="event" data-t="tEvent" id="tabEvent"></button><button data-tab="room" data-t="tRoom"></button>
       </nav>
       <div class="scroll"><p class="muted small" id="shopIntro"></p><div class="cards" id="shopList"></div>
         <button class="btn gembtn wide" data-go="gems" data-t="getGems"></button>
-        <div class="adslot strip" id="adShop" hidden></div></div>
+        <div class="adslot strip" id="adShop" hidden></div>
+        <p class="muted small shopfoot" data-t="shopFooter"></p></div>
     </section>
 
     <!-- LIGA -->
@@ -258,6 +263,6 @@
 <div id="toast" hidden></div>
 <div id="fly"></div>
 
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 /* BLOCK BARONS — interfaz, cuenta común de JC Juegos, sala, tienda, arcade, liga, pase, evento, gemas y encuestas.
    Todo saldo/poder lo decide el servidor (/juegos/mining/*). Sin anuncios con premio. */
-import { t, setLang, getLang } from "./i18n.js";
+import { t, setLang, getLang } from "./i18n.js?v=2";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend, vibrate } from "./audio.js";
-import { Room, drawMiner, minerIcon, rackIcon, decorIcon, skinIcon } from "./room.js";
+import { Room, drawMiner, minerIcon, rackIcon, decorIcon, skinIcon, coolIcon, plugIcon, furnIcon, premIcon } from "./room.js?v=2";
 import { GAMES, thumb } from "./minigames.js";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd } from "../../js/ads.js";
@@ -106,7 +106,9 @@ function renderBase() {
   const lg = S.league; $("#leagueChip").textContent = `${t("league")} ${nm(lg).toUpperCase()}`; $("#leagueChip").style.setProperty("--c", LCOL[lg.i]);
   const d = S.daily, bd = $("#bDaily"); bd.hidden = !d.available; if (d.available) bd.textContent = t("daily", { d: d.next_day }) + " · " + rewardTxt(d.next);
   $("#blkReward").textContent = fmt(lg.reward) + " JC";
-  const p = S.power; $("#pwTotal").textContent = fmtH(p.total); $("#pwPerm").textContent = fmtH(p.perm); $("#pwTemp").textContent = "+" + fmtH(p.temp); $("#pwBonus").textContent = `+${p.bonus_pct} %`;
+  const p = S.power; $("#pwTotal").textContent = fmtH(p.total); $("#pwPerm").textContent = fmtH(p.perm); $("#pwTemp").textContent = "+" + fmtH(p.temp); $("#pwBonus").textContent = `+${p.bonus_pct - (p.cool_pct || 0)} %`;
+  $("#pwEquip").textContent = `+${p.cool_pct || 0} %`; const thp = (p.hash || 0) + (p.th || 0); $("#pwThRow").hidden = !thp; $("#pwTh").textContent = "+" + fmtH(thp);
+  if (p.plugs) { $("#pwPlugs").textContent = `🔌 ${p.plugs.used}/${p.plugs.cap}`; $("#pwPlugs").style.color = p.plugs.used >= p.plugs.cap ? "var(--yl)" : ""; }
   const share = S.recent[0] ? S.recent[0].s : null;
   $("#blkShare").textContent = share != null ? (share * 100).toFixed(2) + " %" : "—";
   $("#blkEst").textContent = share != null ? "≈ " + fmt(Math.round(lg.reward * share * (p.total / Math.max(1, S.recent[0].p)))) + " JC" : "—";
@@ -136,6 +138,7 @@ function tickBlock() {
 function roomLoop() { if (view === "base" && room && S && !document.hidden) room.draw(S, spots()); requestAnimationFrame(roomLoop); }
 $("#room").addEventListener("click", (e) => {
   const z = room && room.hit(e.clientX, e.clientY); if (!z) return; sfx.click();
+  if (z.kind === "office") { const ls = t("officeLines"); room.say(ls[Math.floor(Math.random() * ls.length)]); return; }
   if (z.kind === "rack") openEditor(z.u); else if ((S.inv.racks || []).some((r) => !r.on)) openEditor(null); else { shopTab = "racks"; go("shop"); }
 });
 $("#bEdit").addEventListener("click", () => { sfx.click(); openEditor(null); });
@@ -152,12 +155,18 @@ $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") clos
 function renderEditor() {
   const inv = S.inv, byU = {}; inv.miners.forEach((m) => (byU[m.u] = m.m));
   const placedU = new Set(inv.racks.filter((r) => r.on).flatMap((r) => r.s.filter((u) => u != null)));
-  const free = inv.miners.filter((m) => !placedU.has(m.u)), on = inv.racks.filter((r) => r.on), off = inv.racks.filter((r) => !r.on);
-  let h = `<h3 class="small muted">${t("racksPlaced", { n: on.length, m: spots() })}</h3>`;
+  const free = inv.miners.filter((m) => !placedU.has(m.u)), on = inv.racks.filter((r) => r.on && !r.f), off = inv.racks.filter((r) => !r.on && !r.f), fu = inv.racks.filter((r) => r.f);
+  const pl = S.power.plugs || { used: 0, cap: 0 };
+  let h = `<div class="setrow"><span>🔌 ${t("plugsRow")}</span><b style="${pl.used >= pl.cap ? "color:var(--yl)" : ""}">${pl.used}/${pl.cap}</b>${pl.used >= pl.cap ? `<button class="btn small" data-shop="power">${t("tPower")} ›</button>` : ""}</div>`;
+  const holder = (r) => CAT.racks[r.r] || (CAT.furniture || {})[r.r] || { es: r.r, en: r.r, bonus: 0 };
+  h += `<h3 class="small muted">${t("racksPlaced", { n: on.length, m: spots() })}</h3>`;
+  const rk = (r, fixed) => `<div class="rk ${r.u === sheetRack ? "sel" : ""}" id="rk${r.u}"><h4><span>${esc(nm(holder(r)))} <small class="muted">${holder(r).bonus ? "· " + t("bonus", { b: holder(r).bonus }) : ""}</small></span>${fixed ? "" : `<button class="btn small" data-off="${r.u}">${t("store_")}</button>`}</h4>
+    <div class="slots">${r.s.map((u, i) => u != null && byU[u] ? `<button class="slot full" data-r="${r.u}" data-i="${i}"><img src="${minerIcon(byU[u])}" alt=""><span>${esc(nm(CAT.miners[byU[u]]))}</span></button>` : `<button class="slot" data-r="${r.u}" data-i="${i}">+ ${t("empty")}</button>`).join("")}</div></div>`;
   h += on.map((r) => `<div class="rk ${r.u === sheetRack ? "sel" : ""}" id="rk${r.u}"><h4><span>${esc(nm(CAT.racks[r.r]))} <small class="muted">${CAT.racks[r.r].bonus ? "· " + t("bonus", { b: CAT.racks[r.r].bonus }) : ""}</small></span><button class="btn small" data-off="${r.u}">${t("store_")}</button></h4>
     <div class="slots">${r.s.map((u, i) => u != null && byU[u] ? `<button class="slot full" data-r="${r.u}" data-i="${i}"><img src="${minerIcon(byU[u])}" alt=""><span>${esc(nm(CAT.miners[byU[u]]))}</span></button>` : `<button class="slot" data-r="${r.u}" data-i="${i}">+ ${t("empty")}</button>`).join("")}</div></div>`).join("");
   if (on.length >= spots()) h += `<button class="btn ghost wide" data-shop="room">${t("moreRoom")} ›</button>`;
   h += `<h3 class="small muted">${t("racksStored")}</h3>` + (off.length ? off.map((r) => `<div class="rk"><h4><span>${esc(nm(CAT.racks[r.r]))} · ${t("slots", { n: r.s.length })}</span><button class="btn small primary" data-on="${r.u}">${t("place")}</button></h4></div>`).join("") : `<p class="muted small">${t("noStored")}</p>`);
+  if (fu.length) h += `<h3 class="small muted">${t("furnTitle")}</h3>` + fu.map((r) => rk(r, true)).join("");
   h += `<h3 class="small muted">${t("freeMiners")}</h3>` + (free.length ? `<div class="pick">${free.map((m) => `<button data-auto="${m.u}"><img src="${minerIcon(m.m)}" alt=""><span>${esc(nm(CAT.miners[m.m]))}</span><small class="muted">${fmtH(CAT.miners[m.m].power)}</small></button>`).join("")}</div>` : `<p class="muted small">${t("noFree")}</p>`);
   // decoración
   h += `<h3 class="small muted">${t("decorTitle")}</h3>`;
@@ -245,13 +254,49 @@ function canPay(cur, cost) { return cur === "gems" ? S.gems >= cost : cur === "s
 function renderShop() {
   const ev = S.event.active; $("#tabEvent").hidden = !ev; if (!ev && shopTab === "event") shopTab = "miners";
   $$("#shopTabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === shopTab));
-  $("#shopIntro").textContent = t("shopIntro_" + shopTab);
+  $("#shopIntro").textContent = t("shopIntro_" + shopTab, { b: CAT.base_plugs || 6, c: CAT.equip_cap || 32 }); $("#shopIntro").hidden = shopTab === "premium";
   const inv = S.inv, cnt = {}; inv.miners.forEach((m) => (cnt[m.m] = (cnt[m.m] || 0) + 1));
   const cards = [];
-  const card = (o) => cards.push(`<div class="card ${o.prem ? "prem" : ""} ${o.ev ? "ev" : ""}">${o.prem ? `<span class="badge">${t("premium")}</span>` : o.ev ? `<span class="badge">${t("eventTag")}</span>` : ""}
+  const card = (o) => cards.push(`<div class="card ${o.prem ? "prem" : ""} ${o.ev ? "ev" : ""} ${o.big ? "big" : ""}">${o.tier ? `<span class="tier t${o.tier}">${["", "S", "M", "L", "XL"][o.tier]}</span>` : ""}${o.prem ? `<span class="badge">${t("premium")}</span>` : o.ev ? `<span class="badge">${t("eventTag")}</span>` : ""}
     <div class="ic">${o.img}</div><h4>${esc(o.name)}</h4><div class="st">${o.stat}</div>${o.sub ? `<p>${o.sub}</p>` : ""}${o.action}</div>`);
   const buyBtn = (item, cur, cost) => { const [cls, lbl] = curBtn(cur, cost); return `<button class="btn ${cls}" data-buy="${item}" data-cur="${cur}" data-cost="${cost}">${t("buy")} · ${lbl}</button>`; };
   const evOnly = shopTab === "event";
+  const jcd = (p) => `<span class="jcd">${t("perDay", { c: fmt(estDay(p)) })}<small>${t("perDayNote")}</small></span>`;
+  const cooled = new Set(inv.cooling || []), plugs = inv.plugs || {}, furnOwn = new Set(inv.racks.filter((r) => r.f).map((r) => r.r));
+  const coolCard = ([id, c], prem) => card({ prem: c.premium, img: `<img src="${coolIcon(id)}" alt="" style="width:90px;height:66px">`, name: nm(c), stat: t("bonus", { b: c.bonus }), sub: jcd(pctPower(c.bonus)),
+    action: cooled.has(id) ? `<button class="btn" disabled>${t("have")}</button>` : buyBtn("cool:" + id, c.cur, c.cost) });
+  const plugCard = ([id, c]) => { const n = +plugs[id] || 0; card({ prem: c.premium, img: `<img src="${plugIcon(id)}" alt="" style="width:90px;height:66px">`, name: nm(c), stat: t("plugsTxt", { n: c.plugs }) + (c.bonus ? " · " + t("bonus", { b: c.bonus }) : ""),
+    sub: `${t("maxN", { n: c.max })}${n ? ` · <span class="own">${t("ownN", { n })}</span>` : ""}${c.bonus ? jcd(pctPower(c.bonus)) : ""}`, action: n >= c.max ? `<button class="btn" disabled>${t("have")}</button>` : buyBtn("plug:" + id, c.cur, c.cost) }); };
+  const furnCard = ([id, c]) => card({ prem: c.premium, img: `<img src="${furnIcon(id)}" alt="" style="width:100px;height:72px">`, name: nm(c), stat: t("slotsHold", { n: c.slots }) + (c.bonus ? " · " + t("bonus", { b: c.bonus }) : ""),
+    action: furnOwn.has(id) ? `<button class="btn" disabled>${t("have")}</button>` : buyBtn("furn:" + id, c.cur, c.cost) });
+  if (shopTab === "power") Object.entries(CAT.power || {}).filter(([, c]) => !c.premium).forEach(plugCard);
+  if (shopTab === "cooling") Object.entries(CAT.cooling || {}).filter(([, c]) => !c.premium).forEach((e) => coolCard(e));
+  if (shopTab === "furniture") Object.entries(CAT.furniture || {}).filter(([, c]) => !c.premium).forEach(furnCard);
+  if (shopTab === "premium") {
+    const sec = (h, p) => cards.push(`<div class="psec"><h3>${h}</h3>${p ? `<p>${p}</p>` : ""}</div>`);
+    cards.push(`<div class="phero"><h3>★ PREMIUM</h3><p>${t("shopIntro_premium")}</p></div>`);
+    const tierOf = (cost) => cost >= 900 ? 4 : cost >= 280 ? 3 : cost >= 90 ? 2 : 1, tierLbl = ["", "S", "M", "L", "XL"];
+    const thCard = ([id, c]) => { const tr = tierOf(c.cost); card({ prem: true, big: tr >= 3, tier: tr, img: `<img src="${premIcon("th", c.days ? tr : 4)}" alt="" style="width:80px;height:58px">`, name: nm(c),
+      stat: "⚡ +" + fmtH(c.power) + " · " + (c.days ? t("daysTag", { d: c.days }) : t("permTag")), sub: jcd(c.power), action: buyBtn("hash:" + id, c.cur, c.cost) }); };
+    sec(t("secTh"), t("secThPerm")); Object.entries(CAT.hash_packs || {}).filter(([, c]) => !c.days).forEach(thCard);
+    sec("⏱ TeraHash · 7 / 30 " + (L() === "en" ? "days" : "días"), t("secThP")); Object.entries(CAT.hash_packs || {}).filter(([, c]) => c.days).forEach(thCard);
+    const pu = S.power_until ? (new Date(S.power_until).getTime() - now()) / 1000 : 0;
+    sec(t("secElec"), (pu > 0 ? `<b class="gr">${t("elecOn", { t: dur(pu) })}</b> · ` : "") + t("secElecP", { d: CAT.electricity_max_days || 60 }));
+    Object.entries(CAT.electricity || {}).forEach(([id, c], i) => card({ prem: true, tier: i + 1, img: `<img src="${premIcon("elec", c.days)}" alt="" style="width:80px;height:58px">`, name: nm(c),
+      stat: "🔌 " + t("daysTag", { d: c.days }), sub: `<span class="jcd">${t("elecKeep", { c: fmt(estDay("now")) })}<small>${t("perDayNote")}</small></span>`, action: buyBtn("elec:" + id, c.cur, c.cost) }));
+    sec(t("secBat"), t("secBatP")); const bats = new Set(inv.bats || []);
+    Object.entries(CAT.batteries || {}).forEach(([id, c], i) => card({ prem: true, tier: i + 1, img: `<img src="${premIcon("bat", i + 1)}" alt="" style="width:80px;height:58px">`, name: nm(c),
+      stat: "🔋 " + t("energyPlus", { n: c.energy }), sub: `<span class="jcd">${t("batGames", { n: c.energy })}<small>≈ +${fmtH(c.energy * (CAT.leagues[S.league.i].mg_base || 0) * 0.6)} · 24 h</small></span>`,
+      action: bats.has(id) ? `<button class="btn" disabled>${t("have")}</button>` : buyBtn("bat:" + id, c.cur, c.cost) }));
+    sec(t("secAcc"), t("secAccP"));
+    Object.entries(CAT.cooling || {}).filter(([, c]) => c.premium).forEach((e) => coolCard(e));
+    Object.entries(CAT.power || {}).filter(([, c]) => c.premium).forEach(plugCard);
+    Object.entries(CAT.furniture || {}).filter(([, c]) => c.premium).forEach(furnCard);
+    Object.entries(CAT.racks).filter(([, r]) => r.premium).forEach(([id, r]) => card({ prem: true, img: `<img src="${rackIcon(id)}" alt="" style="width:66px;height:72px">`, name: nm(r), stat: t("slots", { n: r.slots }) + " · " + t("bonus", { b: r.bonus }), action: buyBtn("rack:" + id, r.cur, r.cost) }));
+    sec(t("secNoAds"), "");
+    const na = S.no_ads || (ME && ME.no_ads);
+    cards.push(`<div class="noads"><b style="font-size:30px">🚫</b><div><b>${t("noAdsTitle")}</b><p>${t("noAdsTxt")}</p></div>${na || S.ads === false ? `<button class="btn" disabled>${t("noAdsOwned")}</button>` : `<button class="btn gembtn" data-noads="1">◆ ${fmt(CAT.noads_gems || 300)}</button>`}</div>`);
+  }
   if (shopTab === "miners" || evOnly) Object.entries(CAT.miners).filter(([, m]) => (evOnly ? m.event : !m.event)).sort((a, b) => a[1].power - b[1].power).forEach(([id, m]) =>
     card({ prem: m.premium, ev: m.event, img: `<img src="${minerIcon(id)}" alt="">`, name: nm(m), stat: "⚡ " + fmtH(m.power), sub: cnt[id] ? `<span class="own">${t("owned", { n: cnt[id] })}</span>` : "",
       action: m.cur === "pass" ? `<button class="btn" disabled>${t("fromPass")}</button>` : buyBtn(id, m.cur, m.cost) }));
@@ -273,13 +318,26 @@ function renderShop() {
   $("#shopList").innerHTML = cards.join("");
 }
 $("#shopTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (!b) return; shopTab = b.dataset.tab; sfx.tab(); renderShop(); });
+/* Estimado de JC por día que sumaría "p" de poder en la liga actual (los bloques son cada 10 min). p = 0: lo que minás hoy. */
+function leagueTotal() { const lb = (S.league_blocks || [])[0]; if (lb && lb.total) return lb.total; const r = S.recent[0]; if (r && r.s) return r.p / r.s; return Math.max(S.power.total * 4, S.league.min * 3, 5000); }
+function estDay(p) {
+  const P = S.power.total, T = Math.max(leagueTotal(), P), R = S.league.reward, n = CAT.blocks_per_day || 144;
+  if (p === "now") return Math.round(n * R * P / Math.max(1, T));
+  if (!p) return 0;
+  return Math.max(0, Math.round(n * R * ((P + p) / (T + p) - P / Math.max(1, T))));
+}
+function pctPower(pct) { const room = Math.max(0, (CAT.equip_cap || 32) - (S.power.cool_pct || 0)); return Math.round((S.power.miners || 0) * Math.min(pct, room) / 100); }
 $("#shopList").addEventListener("click", async (e) => {
+  const na = e.target.closest("[data-noads]");
+  if (na) { const g = CAT.noads_gems || 300; if (S.gems < g) { toast(t("notEnough")); go("gems"); return; } if (!confirm(t("noAdsConfirm", { g }))) return; na.disabled = true;
+    try { ME = await api("/juegos/noads?game=block-barons", { method: "POST" }); localStorage.setItem("nn.me", JSON.stringify(ME)); await loadState(); sfx.buy(); toast(t("noAdsOk")); placeAds("shop"); renderShop(); } catch (ex) { toast(ex.message); na.disabled = false; } return; }
   const u = e.target.closest("[data-useskin]"); if (u) { try { setS(await api("/juegos/mining/room", { method: "POST", body: { action: "skin", item: u.dataset.useskin } })); sfx.place(); renderShop(); } catch (ex) { toast(ex.message); } return; }
   const b = e.target.closest("[data-buy]"); if (!b) return;
   const cur = b.dataset.cur, cost = +b.dataset.cost;
   if (!canPay(cur, cost)) { if (cur === "gems") { toast(t("notEnough")); go("gems"); } else toast(t("notEnough")); return; }
   b.disabled = true;
-  try { setS(await api("/juegos/mining/buy", { method: "POST", body: { item: b.dataset.buy } })); sfx.buy(); vibrate(20); toast(t("buyOk")); renderShop(); }
+  try { const before = S.power.plugs ? S.power.plugs.used : 0; setS(await api("/juegos/mining/buy", { method: "POST", body: { item: b.dataset.buy } })); sfx.buy(); vibrate(20);
+    const isMiner = !!CAT.miners[b.dataset.buy]; toast(isMiner && S.power.plugs && S.power.plugs.used === before && S.power.plugs.used >= S.power.plugs.cap ? t("noPlugs") : t("buyOk"), isMiner ? 4200 : 2600); renderShop(); }
   catch (ex) { toast(ex.message); b.disabled = false; }
 });
 
