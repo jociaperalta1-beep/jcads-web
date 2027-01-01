@@ -1,9 +1,9 @@
 /* BLOCK BARONS — interfaz, cuenta común de JC Juegos, sala, tienda, arcade, liga, pase, evento, gemas y encuestas.
    Todo saldo/poder lo decide el servidor (/juegos/mining/*). Sin anuncios con premio. */
-import { t, setLang, getLang } from "./i18n.js?v=2";
+import { t, setLang, getLang } from "./i18n.js?v=3";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend, vibrate } from "./audio.js";
-import { Room, drawMiner, minerIcon, rackIcon, decorIcon, skinIcon, coolIcon, plugIcon, furnIcon, premIcon } from "./room.js?v=2";
-import { GAMES, thumb } from "./minigames.js";
+import { Room, drawMiner, RARITY, RAR_COL, rarityOf, minerIcon, rackIcon, decorIcon, skinIcon, coolIcon, plugIcon, furnIcon, premIcon } from "./room.js?v=3";
+import { GAMES, thumb } from "./minigames.js?v=3";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd } from "../../js/ads.js";
 
@@ -257,8 +257,8 @@ function renderShop() {
   $("#shopIntro").textContent = t("shopIntro_" + shopTab, { b: CAT.base_plugs || 6, c: CAT.equip_cap || 32 }); $("#shopIntro").hidden = shopTab === "premium";
   const inv = S.inv, cnt = {}; inv.miners.forEach((m) => (cnt[m.m] = (cnt[m.m] || 0) + 1));
   const cards = [];
-  const card = (o) => cards.push(`<div class="card ${o.prem ? "prem" : ""} ${o.ev ? "ev" : ""} ${o.big ? "big" : ""}">${o.tier ? `<span class="tier t${o.tier}">${["", "S", "M", "L", "XL"][o.tier]}</span>` : ""}${o.prem ? `<span class="badge">${t("premium")}</span>` : o.ev ? `<span class="badge">${t("eventTag")}</span>` : ""}
-    <div class="ic">${o.img}</div><h4>${esc(o.name)}</h4><div class="st">${o.stat}</div>${o.sub ? `<p>${o.sub}</p>` : ""}${o.action}</div>`);
+  const card = (o) => cards.push(`<div class="card ${o.prem ? "prem" : ""} ${o.ev ? "ev" : ""} ${o.big ? "big" : ""} ${o.rar ? "rar-" + o.rar : ""}">${o.tier ? `<span class="tier t${o.tier}">${["", "S", "M", "L", "XL"][o.tier]}</span>` : ""}${o.prem ? `<span class="badge">${t("premium")}</span>` : o.ev ? `<span class="badge">${t("eventTag")}</span>` : ""}
+    <div class="ic">${o.img}</div>${o.rar ? `<span class="rar r-${o.rar}">${t("rar_" + o.rar)}</span>` : ""}<h4>${esc(o.name)}</h4><div class="st">${o.stat}</div>${o.sub ? `<p>${o.sub}</p>` : ""}${o.action}</div>`);
   const buyBtn = (item, cur, cost) => { const [cls, lbl] = curBtn(cur, cost); return `<button class="btn ${cls}" data-buy="${item}" data-cur="${cur}" data-cost="${cost}">${t("buy")} · ${lbl}</button>`; };
   const evOnly = shopTab === "event";
   const jcd = (p) => `<span class="jcd">${t("perDay", { c: fmt(estDay(p)) })}<small>${t("perDayNote")}</small></span>`;
@@ -279,7 +279,7 @@ function renderShop() {
     const thCard = ([id, c]) => { const tr = tierOf(c.cost); card({ prem: true, big: tr >= 3, tier: tr, img: `<img src="${premIcon("th", c.days ? tr : 4)}" alt="" style="width:80px;height:58px">`, name: nm(c),
       stat: "⚡ +" + fmtH(c.power) + " · " + (c.days ? t("daysTag", { d: c.days }) : t("permTag")), sub: jcd(c.power), action: buyBtn("hash:" + id, c.cur, c.cost) }); };
     sec(t("secTh"), t("secThPerm")); Object.entries(CAT.hash_packs || {}).filter(([, c]) => !c.days).forEach(thCard);
-    sec("⏱ TeraHash · 7 / 30 " + (L() === "en" ? "days" : "días"), t("secThP")); Object.entries(CAT.hash_packs || {}).filter(([, c]) => c.days).forEach(thCard);
+    sec("⏱ " + (L() === "en" ? "Power Packs · 7 / 30 days" : "Paquetes de Poder · 7 / 30 días"), t("secThP")); Object.entries(CAT.hash_packs || {}).filter(([, c]) => c.days).forEach(thCard);
     const pu = S.power_until ? (new Date(S.power_until).getTime() - now()) / 1000 : 0;
     sec(t("secElec"), (pu > 0 ? `<b class="gr">${t("elecOn", { t: dur(pu) })}</b> · ` : "") + t("secElecP", { d: CAT.electricity_max_days || 60 }));
     Object.entries(CAT.electricity || {}).forEach(([id, c], i) => card({ prem: true, tier: i + 1, img: `<img src="${premIcon("elec", c.days)}" alt="" style="width:80px;height:58px">`, name: nm(c),
@@ -298,7 +298,7 @@ function renderShop() {
     cards.push(`<div class="noads"><b style="font-size:30px">🚫</b><div><b>${t("noAdsTitle")}</b><p>${t("noAdsTxt")}</p></div>${na || S.ads === false ? `<button class="btn" disabled>${t("noAdsOwned")}</button>` : `<button class="btn gembtn" data-noads="1">◆ ${fmt(CAT.noads_gems || 300)}</button>`}</div>`);
   }
   if (shopTab === "miners" || evOnly) Object.entries(CAT.miners).filter(([, m]) => (evOnly ? m.event : !m.event)).sort((a, b) => a[1].power - b[1].power).forEach(([id, m]) =>
-    card({ prem: m.premium, ev: m.event, img: `<img src="${minerIcon(id)}" alt="">`, name: nm(m), stat: "⚡ " + fmtH(m.power), sub: cnt[id] ? `<span class="own">${t("owned", { n: cnt[id] })}</span>` : "",
+    card({ prem: m.premium, ev: m.event, rar: m.rarity || RARITY[rarityOf(id)], img: `<canvas class="mcv" data-m="${id}" width="26" height="24" aria-label="${esc(nm(m))}"></canvas>`, name: nm(m), stat: "⚡ " + fmtH(m.power), sub: cnt[id] ? `<span class="own">${t("owned", { n: cnt[id] })}</span>` : "",
       action: m.cur === "pass" ? `<button class="btn" disabled>${t("fromPass")}</button>` : buyBtn(id, m.cur, m.cost) }));
   if (shopTab === "racks" || evOnly) Object.entries(CAT.racks).filter(([, r]) => (evOnly ? r.event : !r.event)).forEach(([id, r]) =>
     card({ prem: r.premium, ev: r.event, img: `<img src="${rackIcon(id)}" alt="" style="width:66px;height:72px">`, name: nm(r), stat: t("slots", { n: r.slots }) + (r.bonus ? " · " + t("bonus", { b: r.bonus }) : ""), action: buyBtn("rack:" + id, r.cur, r.cost) }));
@@ -317,6 +317,15 @@ function renderShop() {
   }
   $("#shopList").innerHTML = cards.join("");
 }
+/* Mineros vivos en la tienda: cada tarjeta dibuja su minero animado (ventilador, LEDs, brillo, aura por rareza). */
+function shopAnim() {
+  if (view === "shop" && !document.hidden) {
+    const fr = Math.floor(performance.now() / 180);
+    document.querySelectorAll("#shopList canvas.mcv").forEach((c, i) => { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); drawMiner(g, c.dataset.m, 5, 8, fr, i * 3); });
+  }
+  requestAnimationFrame(shopAnim);
+}
+requestAnimationFrame(shopAnim);
 $("#shopTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (!b) return; shopTab = b.dataset.tab; sfx.tab(); renderShop(); });
 /* Estimado de JC por día que sumaría "p" de poder en la liga actual (los bloques son cada 10 min). p = 0: lo que minás hoy. */
 function leagueTotal() { const lb = (S.league_blocks || [])[0]; if (lb && lb.total) return lb.total; const r = S.recent[0]; if (r && r.s) return r.p / r.s; return Math.max(S.power.total * 4, S.league.min * 3, 5000); }
@@ -432,7 +441,7 @@ async function renderGems() {
   $("#step2").textContent = t("step2", { id: CAT.binance_id });
   const first = !(ME && ME.payer);
   $("#packList").innerHTML = CAT.packs.map((p, i) => { const bonus = first ? Math.floor(p.gems * CAT.first_pack_bonus) : 0;
-    return `<button class="pack ${p.id === pack ? "on" : ""}" data-pack="${p.id}">${i === 2 ? `<span class="tagb">★ TOP</span>` : ""}<div class="g">${fmt(p.gems)}</div><div class="bonus">${bonus ? `+${fmt(bonus)} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`; }).join("");
+    return `<button class="pack ${p.id === pack ? "on" : ""} ${p.tag ? "tag-" + p.tag : ""}" data-pack="${p.id}">${p.tag ? `<span class="tagb">${t("tag_" + p.tag)}</span>` : ""}<div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`; }).join("");
   const p = CAT.packs.find((x) => x.id === pack) || CAT.packs[0];
   $("#binId").textContent = CAT.binance_id; $("#payAmount").innerHTML = `${t("exactAmount")}: <b>${p.usdt} USDT</b> → ◆ ${fmt(p.gems)}`;
   const guest = !ME || ME.guest; $("#gemsLinkNote").hidden = !guest; $("#orderForm").hidden = guest;

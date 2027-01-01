@@ -1,7 +1,7 @@
 /* NEON NOVA — interfaz, cuenta, armería, gemas y flujo de partidas. */
 import { Game } from "./game.js";
 import { WORLDS, LEVELS, WEAPONS, SUPPORTS, ARMOR, SKINS, isBossLevel } from "./data.js";
-import { t, setLang, getLang } from "./i18n.js";
+import { t, setLang, getLang } from "./i18n.js?v=2";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend } from "./audio.js";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd, rewardBreakOn } from "../../js/ads.js";
@@ -342,8 +342,8 @@ function renderGems() {
   const first = !(me && me.payer);
   $("#packList").innerHTML = cat.packs.map((p, i) => {
     const bonus = first ? Math.floor(p.gems * cat.first_pack_bonus) : 0;
-    return `<button class="pack ${p.id === pack ? "on" : ""}" data-pack="${p.id}">${i === 2 ? `<span class="tagb">★ TOP</span>` : ""}
-      <div class="g">${fmt(p.gems)}</div><div class="bonus">${bonus ? `+${fmt(bonus)} ${t("gemsWord")} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`;
+    return `<button class="pack ${p.id === pack ? "on" : ""} ${p.tag ? "tag-" + p.tag : ""}" data-pack="${p.id}">${p.tag ? `<span class="tagb">${t("tag_" + p.tag)}</span>` : ""}
+      <div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} ${t("gemsWord")} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`;
   }).join("");
   $$(".pack").forEach((b) => b.addEventListener("click", () => { pack = b.dataset.pack; sfx.click(); renderGems(); }));
   const p = cat.packs.find((x) => x.id === pack) || cat.packs[0];

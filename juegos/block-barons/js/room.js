@@ -7,21 +7,40 @@ const RACK_YB = 176;          // piso de la fila de racks
 const DESK_Y = 212;           // tapa del escritorio (oficina, al frente)
 
 export const MP = {
-  pico: { b: "#8d93b0", d: "#3d4160", a: "#6dff8e", f: "vent" },
-  volt: { b: "#ffd447", d: "#8a5a10", a: "#fff7c2", f: "bolt" },
-  turbo: { b: "#3fa8ff", d: "#173f80", a: "#d4f1ff", f: "fan" },
-  cristal: { b: "#27cfc0", d: "#0b5a5a", a: "#c2fff8", f: "crystal" },
-  torre: { b: "#9b5bff", d: "#3c178a", a: "#ff9bf0", f: "tube" },
-  titan: { b: "#ff4fd8", d: "#6b1058", a: "#ffd6f6", f: "fan2" },
-  aurora: { b: "#4de88a", d: "#3e1f8f", a: "#eafff0", f: "aurora" },
-  dragon: { b: "#ff5a3c", d: "#5e1008", a: "#ffd447", f: "dragon" },
-  reactor: { b: "#e6f3ff", d: "#2c3a80", a: "#4ff3ff", f: "core" },
-  coco: { b: "#8f5c2c", d: "#432410", a: "#6dff8e", f: "coco" },
-  ola: { b: "#2fb6ff", d: "#0b4378", a: "#ffffff", f: "wave" },
-  solar: { b: "#ff9a3c", d: "#7e3210", a: "#fff08a", f: "sun" },
-  faro: { b: "#ff4a4a", d: "#f4f4f4", a: "#ffd447", f: "stripe" },
-  flamenco: { b: "#ff8ac8", d: "#7e2262", a: "#ffffff", f: "flamingo" },
+  pico: { b: "#8d93b0", d: "#3d4160", a: "#6dff8e", f: "vent", r: 0 },
+  volt: { b: "#ffd447", d: "#8a5a10", a: "#fff7c2", f: "bolt", r: 0 },
+  turbo: { b: "#3fa8ff", d: "#173f80", a: "#d4f1ff", f: "fan", r: 0 },
+  cristal: { b: "#27cfc0", d: "#0b5a5a", a: "#c2fff8", f: "crystal", r: 1 },
+  torre: { b: "#9b5bff", d: "#3c178a", a: "#ff9bf0", f: "tube", r: 1 },
+  titan: { b: "#ff4fd8", d: "#6b1058", a: "#ffd6f6", f: "fan2", r: 2 },
+  aurora: { b: "#4de88a", d: "#3e1f8f", a: "#eafff0", f: "aurora", r: 1 },
+  dragon: { b: "#ff5a3c", d: "#5e1008", a: "#ffd447", f: "dragon", r: 2 },
+  reactor: { b: "#e6f3ff", d: "#2c3a80", a: "#4ff3ff", f: "core", r: 3 },
+  coco: { b: "#8f5c2c", d: "#432410", a: "#6dff8e", f: "coco", r: 1 },
+  ola: { b: "#2fb6ff", d: "#0b4378", a: "#ffffff", f: "wave", r: 1 },
+  solar: { b: "#ff9a3c", d: "#7e3210", a: "#fff08a", f: "sun", r: 2 },
+  faro: { b: "#ff4a4a", d: "#f4f4f4", a: "#ffd447", f: "stripe", r: 2 },
+  flamenco: { b: "#ff8ac8", d: "#7e2262", a: "#ffffff", f: "flamingo", r: 1 },
+  // nuevos 2027-01-01 (r = rareza 0 común · 1 raro · 2 épico · 3 legendario · 4 mítico)
+  chispa: { b: "#5b6a8a", d: "#1d2440", a: "#fff36b", f: "spark", r: 0 },
+  raton: { b: "#c9c3d9", d: "#3a3350", a: "#ff8ac8", f: "mouse", r: 0 },
+  tostadora: { b: "#d6dbe8", d: "#5a3414", a: "#ffb35a", f: "toast", r: 0 },
+  lava: { b: "#5a2a1a", d: "#1e0a06", a: "#ff7a1a", f: "lava", r: 1 },
+  panal: { b: "#ffb52e", d: "#6b3a06", a: "#fff1a8", f: "hive", r: 1 },
+  buho: { b: "#8a6a4a", d: "#2e2016", a: "#4ff3ff", f: "owl", r: 1 },
+  lobo: { b: "#a9d8ff", d: "#1a3a6b", a: "#e8fbff", f: "wolf", r: 2 },
+  samurai: { b: "#d23c4a", d: "#1a0a14", a: "#e6f3ff", f: "katana", r: 2 },
+  fenix: { b: "#ff6a1a", d: "#4a0e06", a: "#ffe14a", f: "phoenix", r: 2 },
+  tormenta: { b: "#5a6a9a", d: "#141a36", a: "#fff36b", f: "storm", r: 2 },
+  kraken: { b: "#7a3cff", d: "#12062e", a: "#4ff3ff", f: "kraken", r: 3 },
+  leviatan: { b: "#1ad6a0", d: "#05302a", a: "#b4fff0", f: "serpent", r: 3 },
+  coloso: { b: "#2a1a6a", d: "#06031a", a: "#ff9bf0", f: "galaxy", r: 4 },
+  omega: { b: "#141028", d: "#000000", a: "#ffd447", f: "omega", r: 4 },
 };
+/* Rarezas: color del brillo/etiqueta (la tienda muestra el nombre). */
+export const RARITY = ["comun", "raro", "epico", "legendario", "mitico"];
+export const RAR_COL = ["#a7b1c4", "#4fa8ff", "#b36bff", "#ffc83a", "#ff4fd8"];
+export function rarityOf(id) { return (MP[id] && MP[id].r) || 0; }
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const f = (v) => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
@@ -44,8 +63,16 @@ export function drawMiner(g, id, x, y, fr = 0, led = 0) {
   const p = MP[id] || MP.pico, b = p.b, d = p.d, a = p.a, lt = shade(b, 0.35), dk = shade(b, -0.35);
   px(g, x, y + 1, 16, 11, "#0a0618"); px(g, x + 1, y + 2, 14, 9, b); px(g, x + 1, y + 2, 14, 1, lt); px(g, x + 1, y + 10, 14, 1, dk);
   px(g, x + 2, y + 3, 9, 7, d);
-  const on = ((fr + led) % 4) < 2;
-  px(g, x + 12, y + 4, 2, 1, on ? "#6dff8e" : "#1f5a2c"); px(g, x + 12, y + 6, 2, 1, (fr + led) % 3 ? "#ffd447" : "#5a4a10"); px(g, x + 12, y + 8, 2, 1, ((fr * 7 + led) % 5) < 2 ? "#4ff3ff" : dk);
+  const on = ((fr + led) % 4) < 2, R = p.r || 0, RC0 = RAR_COL[R];
+  // aura de rareza por detrás (épico+): borde que late; mítico cambia de color
+  if (R >= 2) { const k = 0.45 + 0.35 * Math.sin((fr + led) * 0.7); g.globalAlpha = k;
+    const col = R === 4 ? `hsl(${((fr + led) * 24) % 360},100%,62%)` : RC0; px(g, x - 1, y, 18, 1, col); px(g, x - 1, y + 12, 18, 1, col); px(g, x - 1, y, 1, 13, col); px(g, x + 16, y, 1, 13, col); g.globalAlpha = 1; }
+  // LEDs que laten + mini ventilador que gira (todos los mineros)
+  px(g, x + 12, y + 3, 2, 1, on ? "#6dff8e" : "#1f5a2c"); px(g, x + 12, y + 5, 2, 1, (fr + led) % 3 ? RC0 === "#a7b1c4" ? "#ffd447" : RC0 : "#2a2440");
+  { const fx = x + 11, fy = y + 7, q = (fr + led) % 4; px(g, fx, fy, 4, 3, "#0a0618"); const bl = shade(b, 0.55);
+    if (q === 0) { px(g, fx, fy + 1, 4, 1, bl); } else if (q === 1) { px(g, fx, fy, 1, 1, bl); px(g, fx + 3, fy + 2, 1, 1, bl); px(g, fx + 1, fy + 1, 2, 1, bl); }
+    else if (q === 2) { px(g, fx + 1, fy, 2, 3, bl); } else { px(g, fx + 3, fy, 1, 1, bl); px(g, fx, fy + 2, 1, 1, bl); px(g, fx + 1, fy + 1, 2, 1, bl); }
+    px(g, fx + 1 + (q > 1), fy + 1, 1, 1, a); }
   const X = x + 2, Y = y + 3;
   switch (p.f) {
     case "vent": for (let i = 0; i < 3; i++) px(g, X + 1, Y + 1 + i * 2, 7, 1, shade(d, 0.3)); px(g, X + 1 + ((fr + led) % 7), Y + 1 + ((fr >> 1) % 3) * 2, 1, 1, a); break;
@@ -69,7 +96,32 @@ export function drawMiner(g, id, x, y, fr = 0, led = 0) {
     case "sun": px(g, X + 3, Y + 2, 3, 3, a); px(g, X + 4, Y, 1, 1, a); px(g, X + 4, Y + 6, 1, 1, a); px(g, X + 1, Y + 3, 1, 1, a); px(g, X + 7, Y + 3, 1, 1, a); if (on) { px(g, X + 2, Y + 1, 1, 1, a); px(g, X + 6, Y + 5, 1, 1, a); } break;
     case "stripe": for (let i = 0; i < 4; i++) px(g, X + i * 2 + 1, Y, 1, 7, "#f4f4f4"); px(g, x + 6, y - 2, 4, 2, on ? a : shade(a, -0.4)); break;
     case "flamingo": px(g, X + 3, Y + 4, 4, 2, "#fff"); px(g, X + 6, Y + 1, 1, 3, "#fff"); px(g, X + 6, Y, 2, 1, "#ffd447"); break;
+    case "spark": { px(g, X + 4, Y + 3, 1, 1, "#fff"); if (on) { px(g, X + 2, Y + 3, 5, 1, a); px(g, X + 4, Y + 1, 1, 5, a); } else { px(g, X + 3, Y + 2, 1, 1, a); px(g, X + 5, Y + 4, 1, 1, a); px(g, X + 5, Y + 2, 1, 1, a); px(g, X + 3, Y + 4, 1, 1, a); } break; }
+    case "mouse": { px(g, X + 1, Y, 7, 7, "#1a1430"); const q = (fr + led) % 4, sp = [[3, 0], [6, 3], [3, 6], [0, 3]][q]; px(g, X + 1 + sp[0], Y + sp[1], 1, 1, lt); px(g, X + 4 - (sp[0] - 3), Y + 6 - sp[1], 1, 1, lt);
+      px(g, X + 3, Y + 4 + (fr % 2), 3, 2, b); px(g, X + 5, Y + 3 + (fr % 2), 1, 1, a); px(g, X + 2, Y + 5, 1, 1, a); break; }
+    case "toast": { px(g, X + 1, Y + 4, 7, 3, "#2a1a10"); const up = [0, 1, 2, 3, 2, 1, 0, 0][(fr + led) % 8]; px(g, X + 2, Y + 3 - up, 2, 3 + up, "#e0a050"); px(g, X + 5, Y + 3 - up, 2, 3 + up, "#e0a050"); px(g, X + 2, Y + 3 - up, 2, 1, "#8a4a14"); px(g, X + 5, Y + 3 - up, 2, 1, "#8a4a14"); px(g, X + 1, Y + 6, 7, 1, on ? a : "#5a2a10"); break; }
+    case "lava": { for (let i = 0; i < 3; i++) { const yy = 6 - ((fr + led + i * 3) % 7); px(g, X + 1 + i * 3, Y + yy, 2, 2, i % 2 ? "#ffb35a" : a); } px(g, X, Y + 6, 9, 1, "#ff3a1a"); break; }
+    case "hive": { [[1, 1], [4, 1], [2, 3], [5, 3], [1, 5], [4, 5]].forEach(([i, j], k) => px(g, X + i, Y + j, 3, 2, (fr + led + k) % 6 === 0 ? "#fff" : k % 2 ? a : b)); px(g, X + 7, Y + ((fr >> 1) % 6), 1, 1, "#1a1430"); break; }
+    case "owl": { const bl = (fr + led) % 12 === 0; px(g, X + 1, Y + 1, 3, 3, bl ? d : "#fff"); px(g, X + 5, Y + 1, 3, 3, bl ? d : "#fff"); if (!bl) { px(g, X + 2, Y + 2, 1, 1, a); px(g, X + 6, Y + 2, 1, 1, a); } px(g, X + 4, Y + 3, 1, 2, "#ffb52e"); px(g, X + 1, Y + 5, 7, 1, shade(b, 0.3)); px(g, x + 3, y, 2, 2, b); px(g, x + 9, y, 2, 2, b); break; }
+    case "wolf": { px(g, x + 3, y - 1, 2, 3, b); px(g, x + 8, y - 1, 2, 3, b); px(g, X + 1, Y + 2, 2, 1, on ? a : "#4ff3ff"); px(g, X + 6, Y + 2, 2, 1, on ? a : "#4ff3ff"); px(g, X + 3, Y + 4, 3, 2, shade(b, 0.4)); px(g, X + 4, Y + 4, 1, 1, "#0a0618"); if ((fr + led) % 5 === 0) px(g, X + 8, Y, 1, 1, "#fff"); break; }
+    case "katana": { for (let i = 0; i < 7; i++) px(g, X + 1 + i, Y + 6 - i, 1, 1, "#c8d4e8"); px(g, X, Y + 6, 2, 1, "#ffd447"); const gi = (fr + led) % 10; if (gi < 7) px(g, X + 1 + gi, Y + 6 - gi, 1, 1, "#fff"); px(g, X + 6, Y + 5, 2, 1, a); break; }
+    case "phoenix": { const f2 = (fr + led) % 3; const cs = ["#ffe14a", "#ff9a1a", "#ff3a1a"]; px(g, X + 3, Y + 2, 3, 4, cs[f2]); px(g, X + 4, Y + 1, 1, 1, "#fff");
+      px(g, X, Y + 1 + f2 % 2, 3, 2, cs[(f2 + 1) % 3]); px(g, X + 6, Y + 1 + f2 % 2, 3, 2, cs[(f2 + 1) % 3]); px(g, X + 4, Y + 6, 1, 1, cs[(f2 + 2) % 3]); break; }
+    case "storm": { px(g, X + 1, Y + 1, 7, 2, "#c8cce0"); px(g, X + 2, Y, 4, 1, "#c8cce0"); const fl = (fr + led) % 6 < 2; if (fl) { px(g, X + 4, Y + 3, 1, 1, a); px(g, X + 3, Y + 4, 1, 1, a); px(g, X + 4, Y + 5, 1, 1, a); px(g, X + 3, Y + 6, 1, 1, "#fff"); }
+      else { px(g, X + 2, Y + 4 + (fr % 2), 1, 1, "#4fa8ff"); px(g, X + 6, Y + 5 - (fr % 2), 1, 1, "#4fa8ff"); } break; }
+    case "kraken": { px(g, X + 2, Y, 5, 3, b); px(g, X + 3, Y + 1, 1, 1, a); px(g, X + 5, Y + 1, 1, 1, a); for (let i = 0; i < 4; i++) { const w = Math.round(Math.sin((fr + led) * 0.8 + i) ); px(g, X + 1 + i * 2 + w, Y + 3, 1, 2, shade(b, 0.3)); px(g, X + 1 + i * 2 - w, Y + 5, 1, 2, shade(b, 0.3)); } break; }
+    case "serpent": { for (let i = 0; i < 9; i++) { const yy = Y + 3 + Math.round(Math.sin((i + fr + led) * 0.7) * 2); px(g, X + i, yy, 1, 2, i % 2 ? b : shade(b, 0.3)); }
+      const hy = Y + 3 + Math.round(Math.sin((8 + fr + led) * 0.7) * 2); px(g, X + 8, hy - 1, 1, 1, a); break; }
+    case "galaxy": { px(g, X + 4, Y + 3, 1, 1, "#fff"); for (let i = 0; i < 8; i++) { const an = (fr + led) * 0.35 + i * 0.785, rr = 1.2 + (i % 4) * 0.8; px(g, X + 4 + Math.round(Math.cos(an) * rr * 1.2), Y + 3 + Math.round(Math.sin(an) * rr * 0.8), 1, 1, i % 2 ? a : "#4ff3ff"); } break; }
+    case "omega": { px(g, X + 2, Y + 1, 5, 5, "#000"); for (let i = 0; i < 10; i++) { const an = (fr + led) * 0.5 + i * 0.628; px(g, X + 4 + Math.round(Math.cos(an) * 4), Y + 3 + Math.round(Math.sin(an) * 2), 1, 1, i % 3 ? a : "#fff"); }
+      px(g, X + 4, Y + 3, 1, 1, on ? "#ff4fd8" : "#4ff3ff"); break; }
   }
+  // brillo que barre el equipo (todos)
+  { const pos = ((fr + led * 3) % 30) - 6; if (pos >= -4 && pos < 16) { g.globalAlpha = 0.28; for (let j = 0; j < 9; j++) { const xx = x + 1 + pos + ((8 - j) >> 1); if (xx >= x + 1 && xx <= x + 14) px(g, xx, y + 2 + j, 1, 1, "#ffffff"); } g.globalAlpha = 1; } }
+  // legendario: destellos en las esquinas · mítico: partículas que suben
+  if (R >= 3) { const q = (fr + led) % 8, spots = [[x - 1, y], [x + 16, y + 11], [x + 16, y], [x - 1, y + 11]]; const sp = spots[q >> 1];
+    if (q % 2 === 0) { px(g, sp[0], sp[1] - 1, 1, 3, "#fff"); px(g, sp[0] - 1, sp[1], 3, 1, "#fff"); } else px(g, sp[0], sp[1], 1, 1, RC0); }
+  if (R >= 4) for (let i = 0; i < 3; i++) { const k = (fr + led + i * 5) % 12; if (k < 7) { g.globalAlpha = 1 - k / 7; px(g, x + 3 + ((i * 5 + (fr >> 2)) % 11), y + 1 - k, 1, 1, `hsl(${(i * 120 + fr * 20) % 360},100%,70%)`); } } g.globalAlpha = 1;
 }
 const iconCache = {};
 export function minerIcon(id) {
@@ -546,10 +598,10 @@ export function premIcon(kind, lvl = 1) {
     if (kind === "bat") { const h = 14 + lvl * 4; px(g, 22, 40 - h, 16, h, "#07031a"); px(g, 23, 41 - h, 14, h - 2, "#1a1030"); px(g, 27, 37 - h, 6, 3, "#8d93b0");
       for (let i = 0; i < lvl + 2; i++) px(g, 25, 36 - i * 5, 10, 3, "#6dff8e"); return; }
     if (kind === "elec") { px(g, 14, 6, 32, 32, "#07031a"); px(g, 15, 7, 30, 30, "#123a2a"); [[30, 9], [27, 13], [24, 17], [28, 18], [32, 18], [29, 22], [26, 26], [23, 30]].forEach(([x, y]) => px(g, x, y, 5, 4, "#ffd447")); ptext(g, lvl + "D", 17, 30, "#6dff8e"); return; }
-    // TeraHash: chip dorado
+    // Paquete de Poder: chip dorado
     px(g, 14, 6, 32, 32, "#07031a"); px(g, 16, 8, 28, 28, lvl > 3 ? "#ff4fd8" : "#ffd447"); px(g, 20, 12, 20, 20, "#2a0f5a");
     for (let i = 0; i < 6; i++) { px(g, 10, 10 + i * 4, 4, 2, "#8d93b0"); px(g, 46, 10 + i * 4, 4, 2, "#8d93b0"); }
-    ptext(g, "TH", 25, 16, "#ffd447"); ptext(g, lvl > 3 ? "INF" : String(lvl), lvl > 3 ? 24 : 28, 24, "#4ff3ff");
+    ptext(g, "PWR", 24, 16, "#ffd447"); ptext(g, lvl > 3 ? "INF" : String(lvl), lvl > 3 ? 24 : 28, 24, "#4ff3ff");
   });
 }
 export function skinIcon(id) {

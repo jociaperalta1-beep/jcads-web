@@ -14,6 +14,7 @@ async function load() {
   try {
     const s = await api("/juegos/admin/summary");
     $("#sum").innerHTML = `Jugadores: <b>${s.players}</b> (con correo ${s.linked}) · Compras pendientes: <b class="${s.pending_orders ? "warn" : ""}">${s.pending_orders}</b> · Aprobadas: ${s.approved_orders} (US$ ${s.usdt_approved}) · Partidas 24 h: ${s.runs_today} · Binance ID ${esc(s.binance_id)}`;
+    if (s.packs) $("#sum").innerHTML += `<br><small class="muted">Packs (precios del servidor): ${s.packs.map((p) => `${esc(p.usdt)} USDT → ◆ ${Number(p.gems).toLocaleString()}${p.extra_pct ? ` (+${p.extra_pct} %)` : ""}${p.tag === "best" ? " ★ Mejor valor" : p.tag === "popular" ? " 🔥 Más popular" : ""}`).join(" · ")} · 1.ª compra +${Math.round((s.first_pack_bonus || 0) * 100)} %</small>`;
     try { const b = await api("/juegos/mining/admin/summary");
       const lg = Object.entries(b.by_league || {}).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "—";
       $("#bbSum").innerHTML = `Jugadores: <b>${b.players}</b> · activos 24 h: <b>${b.active_24h}</b> (${lg}) · partidas de minijuegos 24 h: ${b.games_24h} · pase premium: ${b.pass_premium} · gemas gastadas en el juego: ◆ ${b.gems_spent} · monedas JC minadas (total): ${Number(b.coins_mined_total).toLocaleString()} · último bloque: #${esc(b.last_block || "—")} · mineros simulados: ${b.bots} · compras pendientes desde el juego: <b class="${b.orders_pending ? "warn" : ""}">${b.orders_pending}</b>`;

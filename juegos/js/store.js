@@ -18,7 +18,9 @@ apply();
 fetch(API_BASE + "/juegos/catalog").then((r) => r.json()).then((c) => {
   if (!c || !c.packs) return;
   const fmt = (n) => Number(n).toLocaleString(lang === "en" ? "en-US" : "es-PY");
-  $("#packs").innerHTML = c.packs.map((p, i) => `<div class="pack ${i === 2 ? "best" : ""}"><div class="g">◆ ${fmt(p.gems)}</div><div class="b">+${fmt(Math.floor(p.gems * c.first_pack_bonus))} (1ª)</div><div class="p">${p.usdt} USDT</div></div>`).join("");
+  const en = lang === "en", tagT = { best: en ? "★ Best value" : "★ Mejor valor", popular: en ? "🔥 Most popular" : "🔥 Más popular" };
+  const usd = (u) => String(Number(u));
+  $("#packs").innerHTML = c.packs.map((p) => `<div class="pack ${p.tag ? "tag-" + p.tag : ""}">${p.tag ? `<span class="tagb">${tagT[p.tag] || ""}</span>` : ""}<div class="g">◆ ${fmt(p.gems)}</div><div class="x">${p.extra_pct ? `+${p.extra_pct} % ${en ? "extra" : "extra"}` : "&nbsp;"}</div><div class="b">+${fmt(Math.floor(p.gems * c.first_pack_bonus))} (1ª)</div><div class="p">${usd(p.usdt)} USDT</div></div>`).join("");
   $("#binId").textContent = c.binance_id;
 }).catch(() => {});
 // Anuncios: a quien ya compró gemas (ads:false en su sesión del juego) no se le muestran

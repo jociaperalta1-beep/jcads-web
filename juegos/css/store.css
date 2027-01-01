@@ -41,10 +41,12 @@ a{color:var(--cy)}
 .panel h3{margin:0 0 8px;color:var(--cy);letter-spacing:.06em;text-transform:uppercase;font-size:15px}
 .muted{color:var(--mut)}.small{font-size:13px}
 .tiers{width:100%;border-collapse:collapse;font-size:14px}.tiers th,.tiers td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.tiers th{color:var(--mut);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.tiers td:last-child{color:var(--gem);font-weight:800;white-space:nowrap}
-.packs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.packs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;margin:18px 0}
 @media (max-width:640px){.packs{grid-template-columns:1fr 1fr}}
 .pack{position:relative;text-align:center;border-radius:16px;border:1px solid rgba(122,243,255,.35);background:linear-gradient(160deg,rgba(20,70,110,.75),rgba(50,16,90,.85));padding:18px 10px}
-.pack.best{border-color:var(--yl);box-shadow:0 0 24px rgba(255,216,77,.35)}.pack.best::before{content:"★ TOP";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--mg);font-size:10px;font-weight:900;padding:2px 8px;border-radius:8px}
+.pack.tag-best{border-color:var(--yl);box-shadow:0 0 24px rgba(255,216,77,.45);background:linear-gradient(160deg,rgba(110,70,10,.8),rgba(90,16,90,.9))}.pack.tag-popular{border-color:var(--mg);box-shadow:0 0 18px rgba(255,79,216,.35)}
+.pack .tagb{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--mg);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:8px;white-space:nowrap}.pack.tag-best .tagb{background:var(--yl);color:#1a0a2a}
+.pack .x{font-size:12px;font-weight:900;color:#6dff8e;min-height:15px}
 .pack .g{font-size:28px;font-weight:900;color:var(--gem);text-shadow:0 0 14px var(--gem)}.pack .b{font-size:11px;color:var(--yl);min-height:15px}.pack .p{font-size:18px;font-weight:900;margin-top:4px}
 .pay ol{padding-left:20px;margin:6px 0 14px}.pay li{margin:6px 0}
 .binid{font-size:20px;color:var(--yl);letter-spacing:.05em;user-select:all}
