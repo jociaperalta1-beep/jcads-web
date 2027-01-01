@@ -7,7 +7,13 @@
 <meta name="description" content="Bingo gratis para divertirte y encuestas para sumar monedas.">
 <meta name="theme-color" content="#1b1040">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="manifest" href="/surveybingo/manifest.json">
+<link rel="apple-touch-icon" href="/surveybingo/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Survey Bingo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -114,6 +120,13 @@
         <div class="row"><span data-i18n="language"></span>
           <select id="langSel"><option value="es">Español</option><option value="en">English</option></select></div>
         <p class="links"><a href="privacidad.html" data-link="privacy" data-i18n="privacy"></a> · <a href="terminos.html" data-link="terms" data-i18n="terms"></a> · <a href="ayuda.html" data-link="help" data-i18n="help"></a> · <a href="https://t.me/JCADS_NET" target="_blank" rel="noopener">Telegram</a></p>
+        <div id="pushBox" class="pushbox">
+          <label class="switch-row"><span data-i18n="push_toggle"></span>
+            <input id="pushToggle" type="checkbox" role="switch" class="sw"></label>
+          <p id="pushHint" class="small muted"></p>
+          <label id="pushDailyRow" class="check small" hidden><input id="pushDaily" type="checkbox" checked> <span data-i18n="push_daily"></span></label>
+          <button id="pushTestBtn" class="btn small" type="button" data-i18n="push_test" hidden></button>
+        </div>
         <button id="logoutBtn" class="btn" type="button" data-i18n="logout"></button>
         <button id="deleteBtn" class="btn danger" type="button" data-i18n="delete"></button>
       </div>
@@ -130,6 +143,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script type="module" src="js/app.js?v=2"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

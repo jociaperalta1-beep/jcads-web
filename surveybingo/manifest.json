@@ -1,0 +1,19 @@
+{
+  "name": "Survey Bingo JC",
+  "short_name": "Survey Bingo",
+  "description": "Bingo gratis para divertirte y encuestas para sumar monedas.",
+  "id": "/surveybingo/",
+  "start_url": "/surveybingo/",
+  "scope": "/surveybingo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#140b33",
+  "theme_color": "#1b1040",
+  "icons": [
+    { "src": "/surveybingo/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/surveybingo/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/surveybingo/img/icon-192-mask.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/surveybingo/img/icon-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

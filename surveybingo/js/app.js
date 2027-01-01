@@ -1,14 +1,15 @@
 /* Survey Bingo JC — app web (sin dependencias) */
 import { API_BASE } from "./config.js";
 import { ADS_CONFIG } from "./ads-config.js?v=2";
-import { T } from "./i18n.js";
+import { T } from "./i18n.js?v=3";
+import { pushSupported, registerSW, pushState, enablePush, disablePush, isIOS, isStandalone } from "./push.js?v=1";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const TOKEN_KEY = "sbj.token", LANG_KEY = "sbj.lang";
 let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem(LANG_KEY) || "es";
 if (!T[lang]) lang = "es";
-let me = null, mode = "login", playing = false, fpCache = "";
+let me = null, mode = "login", playing = false, fpCache = "", game = null, pushInfo = null;
 
 const t = (k, vars = {}) => (T[lang][k] || T.es[k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? "");
 const fmt = (n) => Number(n || 0).toLocaleString(lang === "es" ? "es-PY" : "en-US");
@@ -22,7 +23,7 @@ function applyLang() {
   $("#langSel").value = lang;
   setAuthMode(mode);
   updateDestPlaceholder();
-  if (me) { renderMe(); renderBadges(); }
+  if (me) { renderMe(); renderBadges(); renderPush(); }
 }
 
 function setLang(l) {
@@ -38,11 +39,11 @@ function toast(msg, ms = 3200) {
 }
 
 const token = () => localStorage.getItem(TOKEN_KEY) || "";
-async function api(path, { method = "GET", body, auth = true } = {}) {
+async function api(path, { method = "GET", body, auth = true, keepalive = false } = {}) {
   const headers = { "Content-Type": "application/json" };
   if (auth && token()) headers.Authorization = "Bearer " + token();
   let res;
-  try { res = await fetch(API_BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
+  try { res = await fetch(API_BASE + path, { method, headers, keepalive, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw Object.assign(new Error(t("err_net")), { status: 0 }); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -122,8 +123,9 @@ function openTab(name) {
   if (!["bingo", "earn", "wallet", "account"].includes(name)) name = "bingo";
   $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   $$(".panel").forEach((p) => { p.hidden = p.id !== "tab-" + name; });
-  history.replaceState(null, "", "#" + name);
+  history.replaceState(null, "", location.pathname + location.search + "#" + name);
   if (name === "earn") loadWalls();
+  if (name === "account") loadPush();
   if (name === "wallet") { refreshMe(); loadHistory(); }
 }
 
@@ -175,6 +177,7 @@ async function play() {
   try { g = await api("/surveybingo/bingo/start", { method: "POST" }); }
   catch (ex) { playing = false; $("#bingoMsg").textContent = ex.message; renderMe(); return; }
   drawCard(g.card);
+  game = { id: g.game_id, finishP: null };
   const pos = {}; g.card.forEach((row, r) => row.forEach((n, c) => { if (n) pos[n] = [r, c]; }));
   const delay = () => Number($("#speedSel").value) || 650;
   for (let i = 0; i < g.draw.length; i++) {
@@ -185,17 +188,78 @@ async function play() {
     $("#lastBalls").prepend(li); while ($("#lastBalls").children.length > 8) $("#lastBalls").lastChild.remove();
     if (pos[n]) $(`#cell-${pos[n][0]}-${pos[n][1]}`).classList.add("marked");
     $("#bingoMsg").textContent = `${t("playing")} ${i + 1} ${t("balls")}`;
-    await new Promise((r) => setTimeout(r, delay()));
+    // Si la partida ya se cerró porque la página quedó en segundo plano, al volver se muestra el final rápido.
+    await new Promise((r) => setTimeout(r, game.finishP ? 40 : delay()));
   }
   g.line.forEach(([r, c]) => $(`#cell-${r}-${c}`).classList.add("win"));
   try {
-    const res = await api("/surveybingo/bingo/finish", { method: "POST", body: { game_id: g.game_id } });
+    const res = await (game.finishP || finishGame(document.hidden));
     me = res.me;
     $("#bingoMsg").textContent = `${t("bingo_win", { n: res.stars })} · ${res.balls} ${t("balls")}`;
     toast(t("bingo_win", { n: res.stars }));
     (res.new_badges || []).forEach((b) => setTimeout(() => toast(BADGE_ICONS[b] + " " + t("b_" + b)), 1800));
   } catch (ex) { $("#bingoMsg").textContent = ex.message; }
-  playing = false; renderMe(); renderBadges();
+  playing = false; game = null; renderMe(); renderBadges();
+}
+
+/* Cierra la partida en el servidor. notify=true: la página está oculta y el resultado llega por notificación. */
+function finishGame(notify) {
+  return api("/surveybingo/bingo/finish", { method: "POST", keepalive: notify, body: { game_id: game.id, notify } });
+}
+
+/* ---------------- Notificaciones ---------------- */
+async function loadPush() {
+  if (!me) return;
+  pushInfo = await pushState(api);
+  renderPush();
+}
+
+function renderPush() {
+  const box = $("#pushBox"); if (!box) return;
+  const info = pushInfo || { supported: pushSupported(), on: false, perm: window.Notification ? Notification.permission : "unsupported", daily: true };
+  const tg = $("#pushToggle"), hint = $("#pushHint");
+  tg.checked = !!info.on; tg.disabled = false;
+  $("#pushDaily").checked = info.daily !== false;
+  $("#pushDailyRow").hidden = !info.on;
+  $("#pushTestBtn").hidden = !info.on;
+  let h = "";
+  if (!info.supported) h = isIOS() && !isStandalone() ? t("push_ios") : t("push_unsupported");
+  else if (info.perm === "denied") h = t("push_denied");
+  else if (!info.on) h = isIOS() && !isStandalone() ? t("push_ios") : t("push_info");
+  else h = t("push_on_info");
+  hint.textContent = h;
+  tg.disabled = !info.supported || (info.perm === "denied" && !info.on);
+}
+
+async function togglePush() {
+  const tg = $("#pushToggle"); tg.disabled = true;
+  try {
+    if (tg.checked) {
+      const st = await enablePush(api, $("#pushDaily").checked);
+      pushInfo = { supported: true, on: true, perm: "granted", daily: st.daily };
+      toast(t("push_enabled"));
+    } else {
+      await disablePush(api);
+      pushInfo = { ...(pushInfo || {}), supported: true, on: false, perm: Notification.permission };
+      toast(t("push_disabled"));
+    }
+  } catch (ex) {
+    pushInfo = { supported: pushSupported(), on: false, perm: window.Notification ? Notification.permission : "unsupported", daily: true };
+    toast(ex.code === "denied" ? t("push_denied") : ex.code === "default" ? t("push_dismissed") : (ex.status ? ex.message : t("push_error")), 4500);
+  }
+  renderPush();
+}
+
+async function setDaily() {
+  try { await api("/surveybingo/push/prefs", { method: "POST", body: { daily: $("#pushDaily").checked } }); if (pushInfo) pushInfo.daily = $("#pushDaily").checked; }
+  catch (ex) { toast(ex.message); }
+}
+
+async function testPush() {
+  const b = $("#pushTestBtn"); b.disabled = true;
+  try { const r = await api("/surveybingo/push/test", { method: "POST" }); toast(r.accepted ? t("push_test_ok") : t("push_error"), 4000); }
+  catch (ex) { toast(ex.message); }
+  setTimeout(() => { b.disabled = false; }, 4000);
 }
 
 /* ---------------- Encuestas ---------------- */
@@ -248,11 +312,19 @@ async function submitWithdraw(e) {
 }
 
 /* ---------------- Cuenta ---------------- */
-function logout() { localStorage.removeItem(TOKEN_KEY); me = null; show("auth"); }
+async function logout() {
+  // Al salir, este navegador deja de recibir avisos de la cuenta (la próxima cuenta tiene que activarlos).
+  if (token()) await disablePush(api).catch(() => {});
+  localStorage.removeItem(TOKEN_KEY); me = null; pushInfo = null; show("auth");
+}
 async function deleteAccount() {
   const pw = prompt(t("delete_warn"));
   if (!pw) return;
-  try { await api("/surveybingo/me/delete", { method: "POST", body: { password: pw } }); toast(t("deleted")); logout(); }
+  try {
+    await api("/surveybingo/me/delete", { method: "POST", body: { password: pw } });
+    try { const reg = await registerSW(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch { /* nada */ }
+    toast(t("deleted")); localStorage.removeItem(TOKEN_KEY); me = null; pushInfo = null; show("auth");
+  }
   catch (ex) { toast(ex.message, 5000); }
 }
 
@@ -303,11 +375,24 @@ $("#wdMethod").addEventListener("change", updateDestPlaceholder);
 $("#wdForm").addEventListener("submit", submitWithdraw);
 $("#logoutBtn").addEventListener("click", logout);
 $("#deleteBtn").addEventListener("click", deleteAccount);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && me && !$("#tab-wallet").hidden) refreshMe(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && game && !game.finishP) {
+    // La persona se fue en medio del sorteo: se cierra la partida ya y el "¡Bingo!" llega como notificación.
+    game.finishP = finishGame(true);
+    game.finishP.catch(() => {});
+  }
+  if (!document.hidden && me && !$("#tab-wallet").hidden) refreshMe();
+});
+window.addEventListener("hashchange", () => { if (me) openTab(location.hash.replace("#", "")); });
+$("#pushToggle").addEventListener("change", togglePush);
+$("#pushDaily").addEventListener("change", setDaily);
+$("#pushTestBtn").addEventListener("click", testPush);
 
 applyLang();
 mountAds();
+registerSW();  // solo registra el service worker; el permiso se pide al tocar "Activar notificaciones"
 (async () => {
   if (!token()) { show("auth"); return; }
-  try { me = await api("/surveybingo/me"); enterApp(); } catch { show("auth"); }
+  try { me = await api("/surveybingo/me"); enterApp(); } catch { show("auth"); return; }
+  loadPush();
 })();
