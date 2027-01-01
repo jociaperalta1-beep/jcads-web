@@ -70,6 +70,27 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+   "name": "Self-Cleaning Pet Slicker Brush",
+   "cat": "Home",
+   "price": 5.92,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S1c15f31eef044de2864808893d48ddb97.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4S5ByMc"
+ },
+ {
+   "name": "2-in-1 Grip Flip Spatula Tongs",
+   "cat": "Kitchen",
+   "price": 8.35,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S0d9c10edefa2462c836e0f242fcbd2b9A.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c3N6uXpK"
+ },
+ {
+   "name": "2-in-1 Glass Oil Sprayer Bottle 16oz",
+   "cat": "Kitchen",
+   "price": 6.73,
+   "img": "https://ae-pic-a1.aliexpress-media.com/kf/S5f45847adb264e5a81dee44f77f26000B.jpg_480x480.jpg",
+   "link": "https://s.click.aliexpress.com/e/_c4Crnwy8"
+ },
+ {
    "name": "Kids Cotton Long Johns Set",
    "cat": "Kids 2-7",
    "price": 7.16,
