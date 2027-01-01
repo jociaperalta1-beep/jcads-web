@@ -17,7 +17,7 @@ const banner = (key, width, height) => ({
 
 export const ADS_CONFIG = {
   enabled: true,
-  rewardBreak: true,
+  rewardBreak: false,   // apagado 2027-01-01 (aprobado por el admin): sin "pausa con bonus"
   desktopMinWidth: 768,
   units: {
     leader: banner("56a1ae7b9186b18ea30666ce3588bfab", 728, 90),   // Adsterra 728x90 · ID 33238964
