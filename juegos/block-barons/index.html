@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0620">
+<title>BLOCK BARONS — Mining Tycoon gratis | JC Juegos</title>
+<meta name="description" content="BLOCK BARONS: armá tu sala de minería pixel neón, poné racks y mineros, jugá minijuegos para ganar poder y competí en ligas cada 10 minutos. Gratis en el navegador (PC y celular).">
+<link rel="canonical" href="https://jcads.net/juegos/block-barons/">
+<meta property="og:title" content="BLOCK BARONS — Mining Tycoon gratis">
+<meta property="og:description" content="Tu sala de minería pixel neón: racks, mineros, minijuegos, ligas y la Temporada de Verano. Gratis en el navegador.">
+<meta property="og:image" content="https://jcads.net/juegos/img/bb-og.jpg">
+<meta property="og:url" content="https://jcads.net/juegos/block-barons/">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/bb.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="logo" id="logoBtn" aria-label="BLOCK BARONS"><i class="lg-b">BLOCK</i><i class="lg-r">BARONS</i></button>
+    <div class="chips">
+      <span class="chip c-coin" id="cCoins" title="Monedas JC">0</span>
+      <span class="chip c-gem" id="cGems" title="Gemas">0</span>
+      <span class="chip c-sol" id="cSoles" title="Soles" hidden>0</span>
+      <span class="chip c-en" id="cEnergy" title="Energía">10</span>
+    </div>
+  </header>
+
+  <main id="views">
+    <!-- Cargando -->
+    <section class="view center" id="v-loading"><div class="bigLogo"><i>BLOCK</i><i>BARONS</i></div><p class="muted" data-t="loading"></p></section>
+
+    <!-- BASE -->
+    <section class="view" id="v-base" hidden>
+      <div class="roomwrap"><canvas id="room" aria-label="Tu sala de minería"></canvas>
+        <button class="btn small edit" id="bEdit" data-t="editRoom"></button>
+        <div class="leaguechip" id="leagueChip"></div>
+      </div>
+      <div class="scroll">
+        <button class="btn daily" id="bDaily" hidden></button>
+        <div class="panel block">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="rbg"/><circle cx="50" cy="50" r="44" class="rfg" id="ringFg"/></svg>
+            <div class="rtxt"><small data-t="nextBlock"></small><b id="blkTime">10:00</b></div></div>
+          <div class="binfo">
+            <div><small data-t="blockReward"></small><b class="gold" id="blkReward">0</b></div>
+            <div><small data-t="yourShare"></small><b id="blkShare">—</b></div>
+            <div><small data-t="estimate"></small><b class="gold" id="blkEst">—</b></div>
+          </div>
+        </div>
+        <div class="panel pw">
+          <div class="pwtot"><small data-t="yourPower"></small><b id="pwTotal">0</b></div>
+          <div class="pwrow"><span data-t="permPower"></span><b id="pwPerm">0</b></div>
+          <div class="pwrow"><span data-t="tempPower"></span><b id="pwTemp" class="cy">0</b></div>
+          <div class="pwrow"><span data-t="bonusPower"></span><b id="pwBonus" class="gr">0 %</b></div>
+          <div class="bar"><u id="lgBar"></u></div><small class="muted" id="lgNext"></small>
+        </div>
+        <div class="panel"><h3 data-t="lastBlocks"></h3><div id="recent"></div><p class="muted small" data-t="activeRule"></p></div>
+        <div class="grid2">
+          <button class="btn primary" data-go="arcade" data-t="playBoost"></button>
+          <button class="btn" data-go="shop" data-t="shop"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCADE -->
+    <section class="view" id="v-arcade" hidden>
+      <div class="scroll">
+        <h2 class="vt" data-t="arcade"></h2>
+        <p class="muted small" id="arcIntro"></p>
+        <div class="energy panel"><div><small data-t="energy"></small><b id="enNow">10/10</b><span class="muted small" id="enNext"></span></div>
+          <button class="btn small gembtn" id="bRefill"></button></div>
+        <div class="games" id="gameList"></div>
+        <div class="panel"><h3 data-t="activeBoosts"></h3><div id="boostList"></div><p class="muted small" id="boostCap"></p></div>
+        <div class="adslot strip" id="adArcade" hidden></div>
+      </div>
+    </section>
+
+    <!-- TIENDA -->
+    <section class="view" id="v-shop" hidden>
+      <nav class="tabs" id="shopTabs">
+        <button data-tab="miners" data-t="tMiners"></button><button data-tab="racks" data-t="tRacks"></button>
+        <button data-tab="decor" data-t="tDecor"></button><button data-tab="skins" data-t="tSkins"></button>
+        <button data-tab="event" data-t="tEvent" id="tabEvent"></button><button data-tab="room" data-t="tRoom"></button>
+      </nav>
+      <div class="scroll"><p class="muted small" id="shopIntro"></p><div class="cards" id="shopList"></div>
+        <button class="btn gembtn wide" data-go="gems" data-t="getGems"></button>
+        <div class="adslot strip" id="adShop" hidden></div></div>
+    </section>
+
+    <!-- LIGA -->
+    <section class="view" id="v-league" hidden>
+      <nav class="tabs" id="lgTabs"><button data-tab="now" data-t="lgNow"></button><button data-tab="week" data-t="lgWeek"></button><button data-tab="ladder" data-t="lgLadder"></button></nav>
+      <div class="scroll"><div id="lgBody"></div><div class="adslot strip" id="adLeague" hidden></div></div>
+    </section>
+
+    <!-- MÁS -->
+    <section class="view" id="v-more" hidden>
+      <div class="scroll">
+        <div class="menu">
+          <button class="mi" data-go="pass"><b>🎟</b><span data-t="pass"></span><small id="miPass"></small></button>
+          <button class="mi" data-go="event"><b>☀</b><span data-t="event"></span><small id="miEvent"></small></button>
+          <button class="mi" data-go="sets"><b>🧩</b><span data-t="sets"></span><small id="miSets"></small></button>
+          <button class="mi gemmi" data-go="gems"><b>◆</b><span data-t="gems"></span><small data-t="gemsSub"></small></button>
+          <button class="mi survey" data-go="surveys"><b>$</b><span data-t="surveys"></span><small data-t="surveysSub"></small></button>
+          <button class="mi" data-go="account"><b>👤</b><span data-t="account"></span><small id="miAcc"></small></button>
+          <button class="mi" data-go="settings"><b>⚙</b><span data-t="settings"></span></button>
+          <button class="mi" data-go="help"><b>?</b><span data-t="help"></span></button>
+          <a class="mi" href="../"><b>🕹</b><span data-t="store"></span><small>jcads.net/juegos</small></a>
+        </div>
+        <div class="adslot strip" id="adMore" hidden></div>
+      </div>
+    </section>
+
+    <!-- PASE -->
+    <section class="view" id="v-pass" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="pass"></h2></div>
+        <div class="panel passhead"><div><small id="passSeason"></small><b id="passLv"></b><div class="bar"><u id="passBar"></u></div><small class="muted" id="passXp"></small></div>
+          <button class="btn gembtn" id="bPassPrem"></button></div>
+        <p class="muted small" data-t="passHow"></p>
+        <div class="passgrid" id="passList"></div>
+      </div>
+    </section>
+
+    <!-- EVENTO -->
+    <section class="view" id="v-event" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="event"></h2></div>
+        <div class="evbanner"><canvas id="evArt" width="320" height="120"></canvas><div><b data-t="eventName"></b><small id="evEnds"></small></div></div>
+        <div class="panel"><p data-t="eventText1"></p><p data-t="eventText2"></p><p class="muted small" data-t="eventText3"></p>
+          <button class="btn primary wide" id="bEvShop" data-t="eventShop"></button><button class="btn wide" data-go="arcade" data-t="playBoost"></button></div>
+      </div>
+    </section>
+
+    <!-- COLECCIONES -->
+    <section class="view" id="v-sets" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="sets"></h2></div>
+        <p class="muted small" data-t="setsIntro"></p><div id="setList"></div>
+        <div class="panel"><h3 data-t="medals"></h3><div id="medalList"></div></div>
+      </div>
+    </section>
+
+    <!-- GEMAS -->
+    <section class="view" id="v-gems" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="gemsTitle"></h2></div>
+        <p class="muted small" data-t="gemsIntro"></p>
+        <div id="packList" class="packs"></div>
+        <div id="gemsLinkNote" class="note" hidden><p data-t="needLink"></p><button class="btn primary" data-go="account" data-t="linkTitle"></button></div>
+        <div class="panel" id="payBox">
+          <h3 data-t="howPay"></h3>
+          <ol class="steps"><li data-t="step1"></li><li id="step2"></li><li data-t="step3"></li><li data-t="step4"></li></ol>
+          <div class="binid"><span>Binance ID</span><b id="binId">1139472478</b><button class="btn small" id="copyBin" data-t="copy"></button></div>
+          <div class="amount" id="payAmount"></div>
+          <form id="orderForm"><label><span data-t="orderId"></span><input id="orderId" inputmode="numeric" autocomplete="off" maxlength="64" required></label>
+            <p class="err" id="orderErr"></p><button class="btn primary wide" data-t="send"></button></form>
+        </div>
+        <div class="panel"><h3 data-t="myOrders"></h3><div id="orderList"></div></div>
+        <p class="muted small" data-t="noCash"></p>
+      </div>
+    </section>
+
+    <!-- CUENTA -->
+    <section class="view" id="v-account" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="account"></h2></div>
+        <div class="panel" id="accInfo"></div>
+        <form class="panel" id="linkForm" hidden><h3 data-t="linkTitle"></h3><p class="muted small" data-t="guestWarn"></p>
+          <label><span data-t="email"></span><input id="lEmail" type="email" autocomplete="email" required></label>
+          <label><span data-t="password"></span><input id="lPass" type="password" minlength="8" autocomplete="new-password" required></label>
+          <label class="chk"><input type="checkbox" id="lTerms"> <span><span data-t="acceptTerms"></span> (<a href="../terminos.html" target="_blank">↗</a>)</span></label>
+          <p class="err" id="linkErr"></p><button class="btn primary wide" data-t="save"></button></form>
+        <form class="panel" id="loginForm"><h3 data-t="loginTitle"></h3><p class="muted small" id="loginWarn" data-t="loginWarn"></p>
+          <label><span data-t="email"></span><input id="iEmail" type="email" autocomplete="username" required></label>
+          <label><span data-t="password"></span><input id="iPass" type="password" autocomplete="current-password" required></label>
+          <p class="err" id="loginErr"></p><button class="btn wide" data-t="login"></button><p class="muted small" data-t="forgot"></p></form>
+        <div class="panel"><label><span data-t="nick"></span><input id="nick" maxlength="16"></label><button class="btn small" id="saveNick" data-t="save"></button></div>
+        <div class="row"><button class="btn" id="bLogout" data-t="logout"></button><button class="btn danger" id="bDelete" data-t="deleteAcc"></button></div>
+        <p class="muted small" data-t="sharedAcc"></p>
+      </div>
+    </section>
+
+    <!-- ENCUESTAS (cuenta de Survey Bingo JC; lo ÚNICO retirable en dinero; sin anuncios) -->
+    <section class="view" id="v-surveys" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="surveys"></h2></div>
+        <div class="panel"><p data-t="svIntro"></p><p class="muted small" data-t="svRule"></p></div>
+        <form class="panel" id="svAuth" hidden><h3 id="svAuthTitle"></h3>
+          <label><span data-t="email"></span><input id="svEmail" type="email" autocomplete="email" required></label>
+          <label><span data-t="password"></span><input id="svPass" type="password" minlength="8" autocomplete="current-password" required></label>
+          <div id="svSignupExtra"><label class="chk"><input type="checkbox" id="sv18"> <span data-t="sv18"></span></label>
+          <label class="chk"><input type="checkbox" id="svTerms"> <span><span data-t="svTerms"></span> (<a href="../../surveybingo/terminos.html" target="_blank">↗</a>)</span></label></div>
+          <p class="err" id="svErr"></p><button class="btn primary wide" id="svSubmit"></button>
+          <p class="small"><a href="#" id="svSwitch"></a></p></form>
+        <div id="svIn" hidden>
+          <div class="panel balance"><div><small data-t="svBalance"></small><b id="svCoins">0</b><span id="svUsd"></span></div>
+            <div class="row"><button class="btn small" id="svTabWall" data-t="svWall"></button><button class="btn small" id="svTabWallet" data-t="svWallet"></button></div>
+            <p class="muted small" id="svLinkNote"></p></div>
+          <div id="svWall" class="panel wallbox"><iframe id="svFrame" title="CPX Research" allow="clipboard-write"></iframe></div>
+          <div id="svWalletBox" hidden>
+            <form class="panel" id="svWd"><h3 data-t="svWithdraw"></h3><p class="muted small" id="svMin"></p>
+              <label><span data-t="svMethod"></span><select id="svMethod"><option value="USDT_BEP20">USDT · BEP20 (BSC)</option><option value="USDT_TRC20">USDT · TRC20 (Tron)</option><option value="PAYONEER">Payoneer</option></select></label>
+              <label><span data-t="svDest"></span><input id="svDest" autocomplete="off" required></label>
+              <label><span data-t="svAmount"></span><input id="svAmt" type="number" min="1" step="1" required></label>
+              <p class="err" id="svWdErr"></p><button class="btn primary wide" data-t="svWithdrawBtn"></button></form>
+            <div class="panel"><h3 data-t="svHistory"></h3><div id="svHist"></div></div>
+          </div>
+          <button class="btn ghost" id="svLogout" data-t="svLogout"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="view" id="v-settings" hidden>
+      <div class="scroll"><div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="settings"></h2></div><div class="panel" id="setBox"></div></div>
+    </section>
+
+    <!-- AYUDA / FAQ -->
+    <section class="view" id="v-help" hidden>
+      <div class="scroll">
+        <div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="help"></h2></div>
+        <div id="faq"></div>
+        <div class="panel"><h3 data-t="support"></h3><p>Telegram <a href="https://t.me/JCADS_NET" target="_blank" rel="noopener">@JCADS_NET</a> · <a href="mailto:soporte@jcads.net">soporte@jcads.net</a></p>
+          <p class="small"><a href="../terminos.html">Términos / Terms</a> · <a href="../privacidad.html">Privacidad / Privacy</a></p></div>
+        <div class="panel"><h3 data-t="credits"></h3><p class="small" data-t="creditsText"></p></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom" id="nav">
+    <button data-nav="base"><i>⌂</i><span data-t="nBase"></span></button>
+    <button data-nav="arcade"><i>▶</i><span data-t="nArcade"></span></button>
+    <button data-nav="shop"><i>🛒</i><span data-t="nShop"></span></button>
+    <button data-nav="league"><i>🏆</i><span data-t="nLeague"></span></button>
+    <button data-nav="more"><i>☰</i><span data-t="nMore"></span></button>
+  </nav>
+</div>
+
+<!-- Editor de la sala (hoja inferior) -->
+<div class="sheet" id="sheet" hidden><div class="sh-in"><div class="sh-head"><b id="shTitle"></b><button class="btn small" id="shClose">✕</button></div><div class="sh-body" id="shBody"></div></div></div>
+
+<!-- Minijuego a pantalla completa (sin anuncios) -->
+<div id="mg" hidden>
+  <canvas id="mgCv"></canvas>
+  <div class="mghud"><button class="btn small" id="mgQuit">✕</button><b id="mgScore">0</b><span id="mgInfo"></span></div>
+</div>
+
+<!-- Resultado de minijuego (entre actividades: acá sí puede ir un anuncio) -->
+<div class="modal" id="m-result" hidden><div class="panel center result">
+  <h2 id="rTitle"></h2><div class="rbig" id="rPower"></div><div class="rgrid" id="rGrid"></div><p class="note" id="rNote" hidden></p>
+  <div class="row"><button class="btn primary" id="rAgain"></button><button class="btn" id="rBack" data-t="backBase"></button></div>
+  <div class="adslot rect" id="adResult" hidden></div></div></div>
+
+<div class="modal" id="m-msg" hidden><div class="panel center"><div id="msgArt"></div><h2 id="msgTitle"></h2><p id="msgText"></p><button class="btn primary wide" id="msgOk">OK</button></div></div>
+<div id="toast" hidden></div>
+<div id="fly"></div>
+
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

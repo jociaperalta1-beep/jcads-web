@@ -62,3 +62,8 @@ summary{cursor:pointer;font-weight:800}details p{margin:8px 0 2px;color:#d5d8ff}
 .adslot{text-align:center;margin:14px auto;max-width:100%;overflow:hidden}.adslot small{display:block;font-size:10px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
 .foot{text-align:center;padding:26px 20px 40px;border-top:1px solid var(--line);margin-top:20px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#140c38;border:1px solid var(--cy);padding:10px 16px;border-radius:12px;font-weight:700}
+.hero.bb{min-height:520px;margin-top:20px;border-top:1px solid var(--line)}
+.hero.bb .hero-bg{background-position:center 60%}
+.bbname{background:none;-webkit-background-clip:initial;background-clip:initial;color:#ffd447;text-shadow:5px 5px 0 #7a2bff,0 0 26px rgba(255,212,71,.55);filter:none;font-style:normal}
+.bbname span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#4ff3ff;text-shadow:5px 5px 0 #ff2bb5,0 0 26px rgba(79,243,255,.55);letter-spacing:.14em;font-size:.8em}
+.bbgal img{border-color:rgba(255,212,71,.35)}
