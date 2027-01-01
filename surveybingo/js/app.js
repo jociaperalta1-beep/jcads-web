@@ -1,6 +1,6 @@
 /* Survey Bingo JC — app web (sin dependencias) */
 import { API_BASE } from "./config.js";
-import { ADS_CONFIG } from "./ads-config.js";
+import { ADS_CONFIG } from "./ads-config.js?v=2";
 import { T } from "./i18n.js";
 
 const $ = (s) => document.querySelector(s);
@@ -78,6 +78,7 @@ async function fingerprint() {
 
 function show(which) {
   $("#boot").hidden = true;
+  if (which === "auth" && ADS_CONFIG.enabled) { try { mountNative(); } catch { /* sin anuncio */ } }
   $("#auth").hidden = which !== "auth";
   $("#app").hidden = which !== "app";
 }
@@ -255,15 +256,40 @@ async function deleteAccount() {
   catch (ex) { toast(ex.message, 5000); }
 }
 
-/* ---------------- Anuncio (un banner opcional) ---------------- */
-function mountAd() {
-  if (!ADS_CONFIG.enabled || !ADS_CONFIG.bannerHtml) return;
-  const slot = $("#adSlot"); slot.hidden = false;
+/* ---------------- Anuncios (Adsterra display; nunca dan monedas ni estrellas) ---------------- */
+function mountBanner(slotId, unit) {
+  const slot = $("#" + slotId);
+  if (!slot || !unit) return;
   const f = document.createElement("iframe");
-  f.width = ADS_CONFIG.bannerSize.width; f.height = ADS_CONFIG.bannerSize.height; f.title = t("ad");
-  f.setAttribute("scrolling", "no"); f.style.border = "0";
-  f.srcdoc = `<!doctype html><html><body style="margin:0">${ADS_CONFIG.bannerHtml}</body></html>`;
-  slot.innerHTML = `<small>${t("ad")}</small>`; slot.appendChild(f);
+  f.width = unit.width; f.height = unit.height; f.title = t("ad");
+  f.setAttribute("scrolling", "no"); f.style.border = "0"; f.style.maxWidth = "100%";
+  f.srcdoc = `<!doctype html><html><head><base target="_blank"></head><body style="margin:0;overflow:hidden">${unit.html}</body></html>`;
+  slot.innerHTML = `<small>${t("ad")}</small>`; slot.appendChild(f); slot.hidden = false;
+}
+let topIsDesktop = null;
+function mountTopAd() {
+  const desk = window.matchMedia(`(min-width:${ADS_CONFIG.desktopMinWidth}px)`).matches;
+  if (desk === topIsDesktop) return;
+  topIsDesktop = desk;
+  mountBanner("adTop", desk ? ADS_CONFIG.units.top_desktop : ADS_CONFIG.units.top_mobile);
+}
+let nativeMounted = false;
+function mountNative() {
+  if (nativeMounted || !ADS_CONFIG.native) return;
+  nativeMounted = true;
+  const slot = $("#adNative"), n = ADS_CONFIG.native;
+  slot.innerHTML = `<small>${t("ad")}</small><div id="container-${n.id}"></div>`;
+  const s = document.createElement("script");
+  s.async = true; s.setAttribute("data-cfasync", "false"); s.src = n.src;
+  slot.appendChild(s); slot.hidden = false;
+}
+function mountAds() {
+  if (!ADS_CONFIG.enabled) return;
+  try {
+    mountTopAd();
+    window.matchMedia(`(min-width:${ADS_CONFIG.desktopMinWidth}px)`).addEventListener("change", mountTopAd);
+    mountBanner("adBingo", ADS_CONFIG.units.bingo);
+  } catch { /* un anuncio roto nunca frena la app */ }
 }
 
 /* ---------------- Inicio ---------------- */
@@ -280,7 +306,7 @@ $("#deleteBtn").addEventListener("click", deleteAccount);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && me && !$("#tab-wallet").hidden) refreshMe(); });
 
 applyLang();
-mountAd();
+mountAds();
 (async () => {
   if (!token()) { show("auth"); return; }
   try { me = await api("/surveybingo/me"); enterApp(); } catch { show("auth"); }

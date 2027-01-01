@@ -7,13 +7,15 @@
 <meta name="description" content="Bingo gratis para divertirte y encuestas para sumar monedas.">
 <meta name="theme-color" content="#1b1040">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=2">
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true">B</span><span>Survey Bingo <b>JC</b></span></div>
   <button id="langBtn" class="lang" type="button" aria-label="Idioma / Language">EN</button>
 </header>
+
+<div id="adTop" class="adslot adtop" hidden></div>
 
 <main>
   <!-- Acceso -->
@@ -33,6 +35,7 @@
       <p class="switch"><span id="switchText" data-i18n="no_account"></span> <a href="#" id="switchLink" data-i18n="create_one"></a></p>
       <p class="muted small" data-i18n="adults"></p>
     </form>
+    <div id="adNative" class="adslot adnative" hidden></div>
   </section>
 
   <!-- App -->
@@ -62,6 +65,7 @@
         </div>
         <p class="muted small" data-i18n="bingo_fun"></p>
       </div>
+      <div id="adBingo" class="adslot adbingo" hidden></div>
       <div class="card"><h3 data-i18n="badges"></h3><div id="badges" class="badges"></div></div>
     </div>
 
@@ -119,8 +123,6 @@
   <p id="boot" class="muted center" data-i18n="loading">Cargando…</p>
 </main>
 
-<div id="adSlot" class="adslot" hidden></div>
-
 <footer class="foot">
   <p><b data-i18n="footer">Survey Bingo JC</b></p>
   <p><a href="privacidad.html" data-link="privacy" data-i18n="privacy">Privacidad</a> · <a href="terminos.html" data-link="terms" data-i18n="terms">Términos</a> · <a href="ayuda.html" data-link="help" data-i18n="help">Ayuda y contacto</a></p>
@@ -128,6 +130,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script type="module" src="js/app.js?v=1"></script>
+<script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>

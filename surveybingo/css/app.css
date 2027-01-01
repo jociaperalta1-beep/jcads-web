@@ -65,7 +65,11 @@ small{display:block;color:var(--mut);margin-top:4px}
 .st.paid{color:var(--ok)}.st.rejected,.st.cancelled{color:var(--bad)}.st.pending,.st.approved{color:var(--pri)}
 .tg{margin:10px 0 0;font-size:14px}.tg a{font-weight:700}
 .links{margin:14px 0 0}
-.adslot{text-align:center;margin:8px auto;max-width:520px}.adslot small{font-size:11px}
+.adslot{text-align:center;margin:8px auto;max-width:520px;overflow:hidden}.adslot small{font-size:11px;margin:0 0 2px}
+.adslot iframe{display:block;margin:0 auto}
+.adtop{max-width:760px;padding:0 8px}
+.adbingo{margin:22px auto 12px;min-height:270px}
+.adnative{margin:18px auto 8px;padding:0 2px}
 .foot{text-align:center;padding:18px 14px 40px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}.foot p{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1b1040;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:20;max-width:90vw;text-align:center}
 /* páginas de texto */
