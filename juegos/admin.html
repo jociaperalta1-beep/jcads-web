@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin — JC Juegos</title><link rel="icon" href="neon-nova/img/icon-192.png">
+<link rel="stylesheet" href="css/store.css?v=1">
+<style>main{max-width:900px;margin:0 auto;padding:16px}label{display:block;margin:8px 0;font-size:13px;color:var(--mut)}input,select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--txt)}
+.o{border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}.o code{word-break:break-all;color:var(--yl);font-size:15px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.warn{color:#ff9bb0;font-weight:800}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ok{color:var(--gr)}.err{color:#ff9bb0}.panel{margin:12px 0}</style></head>
+<body><header class="top"><a class="brand" href="./"><span class="mark">JC</span><span>JC <b>Juegos</b> · Admin</span></a><span></span></header>
+<main>
+<form id="gate" class="panel"><h2>Administrador</h2><p class="muted small">Cuenta administradora de JC ADS.</p>
+<label>Correo<input id="aEmail" type="email" autocomplete="username"></label><label>Contraseña<input id="aPass" type="password" autocomplete="current-password"></label>
+<p id="gErr" class="err"></p><button class="btn primary">Entrar</button></form>
+<section id="panel" hidden>
+  <div class="panel"><div class="row"><b id="who"></b><button id="out" class="btn small" type="button">Salir</button></div><div id="sum" class="small muted"></div></div>
+  <div class="panel"><div class="row"><h3>Compras de gemas (Binance USDT)</h3><select id="flt" style="width:auto"><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="">Todas</option></select></div>
+    <p class="small muted">Antes de aprobar: en Binance → Pay → historial, buscá el <b>ID de orden</b> y confirmá que llegó el <b>monto exacto en USDT</b> a la Binance ID. Aprobar acredita las gemas una sola vez (+50 % si es la primera compra del jugador) y le avisa por correo.</p>
+    <div id="list"></div></div>
+  <div class="panel"><h3>Jugadores</h3><div class="row"><input id="q" placeholder="correo o id (g…)" style="flex:1"><button class="btn small" id="search" type="button">Buscar</button></div><div id="players"></div></div>
+  <div class="panel"><h3>Encuestas y retiros de dinero</h3><p class="small">Los retiros de saldo de encuestas se aprueban en <a href="../surveybingo/admin.html">Survey Bingo JC · Admin</a> (misma billetera). Monedas/gemas de los juegos nunca se retiran.</p></div>
+</section></main>
+<script type="module" src="js/admin.js?v=1"></script></body></html>
