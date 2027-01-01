@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Survey Bingo JC</title>
+<meta name="description" content="Bingo gratis para divertirte y encuestas para sumar monedas.">
+<meta name="theme-color" content="#1b1040">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">B</span><span>Survey Bingo <b>JC</b></span></div>
+  <button id="langBtn" class="lang" type="button" aria-label="Idioma / Language">EN</button>
+</header>
+
+<main>
+  <!-- Acceso -->
+  <section id="auth" class="screen" hidden>
+    <div class="hero">
+      <div class="balls" aria-hidden="true"><span class="ball b">B</span><span class="ball i">I</span><span class="ball n">N</span><span class="ball g">G</span><span class="ball o">O</span></div>
+      <p data-i18n="tagline"></p>
+    </div>
+    <form id="authForm" class="card" novalidate>
+      <h2 id="authTitle" data-i18n="login"></h2>
+      <label><span data-i18n="email"></span><input id="authEmail" type="email" autocomplete="email" required></label>
+      <label><span data-i18n="password"></span><input id="authPass" type="password" autocomplete="current-password" minlength="8" required>
+        <small data-i18n="password_hint"></small></label>
+      <label id="acceptRow" class="check" hidden><input id="authAccept" type="checkbox"> <span data-i18n-html="accept"></span></label>
+      <p id="authErr" class="err" role="alert"></p>
+      <button id="authSubmit" class="btn primary" type="submit" data-i18n="login"></button>
+      <p class="switch"><span id="switchText" data-i18n="no_account"></span> <a href="#" id="switchLink" data-i18n="create_one"></a></p>
+      <p class="muted small" data-i18n="adults"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="screen" hidden>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="bingo" role="tab"><span aria-hidden="true">🎱</span><span data-i18n="tab_bingo"></span></button>
+      <button class="tab" data-tab="earn" role="tab"><span aria-hidden="true">📋</span><span data-i18n="tab_earn"></span></button>
+      <button class="tab" data-tab="wallet" role="tab"><span aria-hidden="true">👛</span><span data-i18n="tab_wallet"></span></button>
+      <button class="tab" data-tab="account" role="tab"><span aria-hidden="true">👤</span><span data-i18n="tab_account"></span></button>
+    </nav>
+
+    <!-- Bingo -->
+    <div id="tab-bingo" class="panel">
+      <div class="card levelbox">
+        <div class="row"><b><span data-i18n="level"></span> <span id="lvl">1</span></b><span class="muted"><span id="xp">0</span> ⭐</span></div>
+        <div class="bar"><i id="lvlBar"></i></div>
+        <div class="row small muted"><span><span data-i18n="cards_left"></span>: <b id="cardsLeft">0</b></span><span><span data-i18n="games"></span>: <b id="gamesN">0</b></span></div>
+      </div>
+      <div class="card">
+        <div class="drawn"><div id="ball" class="bigball">–</div><div id="lastBalls" class="last"></div></div>
+        <table id="bingoCard" class="bcard" aria-label="Bingo"></table>
+        <p id="bingoMsg" class="msg" aria-live="polite"></p>
+        <div class="row">
+          <button id="playBtn" class="btn primary" type="button" data-i18n="play"></button>
+          <label class="speed"><span data-i18n="speed"></span>
+            <select id="speedSel"><option value="650" data-i18n="normal"></option><option value="220" data-i18n="fast"></option></select></label>
+        </div>
+        <p class="muted small" data-i18n="bingo_fun"></p>
+      </div>
+      <div class="card"><h3 data-i18n="badges"></h3><div id="badges" class="badges"></div></div>
+    </div>
+
+    <!-- Encuestas -->
+    <div id="tab-earn" class="panel" hidden>
+      <div class="card">
+        <h2 data-i18n="earn_title"></h2>
+        <p class="muted small" data-i18n="earn_info"></p>
+      </div>
+      <div id="walls"></div>
+    </div>
+
+    <!-- Billetera -->
+    <div id="tab-wallet" class="panel" hidden>
+      <div class="card balance">
+        <p class="muted" data-i18n="wallet"></p>
+        <p class="big"><span id="coins">0</span> <small data-i18n="coins"></small></p>
+        <p id="usd" class="muted"></p>
+        <p id="rate" class="small muted"></p>
+        <p class="small muted" data-i18n="coins_note"></p>
+      </div>
+      <form id="wdForm" class="card" novalidate>
+        <h3 data-i18n="withdraw"></h3>
+        <p id="minTxt" class="small muted"></p>
+        <label><span data-i18n="method"></span>
+          <select id="wdMethod">
+            <option value="USDT_BEP20" data-i18n="m_USDT_BEP20"></option>
+            <option value="USDT_TRC20" data-i18n="m_USDT_TRC20"></option>
+            <option value="PAYONEER" data-i18n="m_PAYONEER"></option>
+          </select></label>
+        <label><span data-i18n="destination"></span><input id="wdDest" autocomplete="off" spellcheck="false"></label>
+        <label><span data-i18n="amount"></span><input id="wdCoins" type="number" min="1" step="1" inputmode="numeric"></label>
+        <p id="wdErr" class="err" role="alert"></p>
+        <button id="wdBtn" class="btn primary" type="submit" data-i18n="withdraw"></button>
+        <p class="small muted" data-i18n="w_review"></p>
+        <p class="tg"><a href="https://t.me/JCADS_NET" target="_blank" rel="noopener" data-i18n="tg_claims">¿Problemas o reclamos? Escribinos por Telegram</a> <span class="muted small">(@JCADS_NET)</span></p>
+      </form>
+      <div class="card"><h3 data-i18n="history"></h3><ul id="hist" class="hist"></ul></div>
+    </div>
+
+    <!-- Cuenta -->
+    <div id="tab-account" class="panel" hidden>
+      <div class="card">
+        <h2 data-i18n="account"></h2>
+        <p id="accEmail" class="muted"></p>
+        <div class="row"><span data-i18n="language"></span>
+          <select id="langSel"><option value="es">Español</option><option value="en">English</option></select></div>
+        <p class="links"><a href="privacidad.html" data-link="privacy" data-i18n="privacy"></a> · <a href="terminos.html" data-link="terms" data-i18n="terms"></a> · <a href="ayuda.html" data-link="help" data-i18n="help"></a> · <a href="https://t.me/JCADS_NET" target="_blank" rel="noopener">Telegram</a></p>
+        <button id="logoutBtn" class="btn" type="button" data-i18n="logout"></button>
+        <button id="deleteBtn" class="btn danger" type="button" data-i18n="delete"></button>
+      </div>
+    </div>
+  </section>
+
+  <p id="boot" class="muted center" data-i18n="loading">Cargando…</p>
+</main>
+
+<div id="adSlot" class="adslot" hidden></div>
+
+<footer class="foot">
+  <p><b data-i18n="footer">Survey Bingo JC</b></p>
+  <p><a href="privacidad.html" data-link="privacy" data-i18n="privacy">Privacidad</a> · <a href="terminos.html" data-link="terms" data-i18n="terms">Términos</a> · <a href="ayuda.html" data-link="help" data-i18n="help">Ayuda y contacto</a></p>
+  <p><a href="https://t.me/JCADS_NET" target="_blank" rel="noopener">Telegram @JCADS_NET</a> · <a href="mailto:soporte@jcads.net">soporte@jcads.net</a></p>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
