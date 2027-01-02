@@ -1,7 +1,7 @@
 /* BLOCK BARONS — caché del juego (la API y los anuncios nunca se guardan). Sin conexión muestra la última versión. */
-const C = "bb-v3";
-const CORE = ["./", "index.html", "css/bb.css?v=3", "js/main.js?v=3", "js/main.js", "js/room.js?v=3", "js/minigames.js?v=3", "js/audio.js", "js/i18n.js?v=3",
-  "../js/config.js", "../js/ads.js", "../js/ads-config.js", "img/icon-192.png", "manifest.json"];
+const C = "bb-v4";
+const CORE = ["./", "index.html", "css/bb.css?v=3", "js/main.js?v=4", "js/main.js", "js/room.js?v=3", "js/minigames.js?v=3", "js/audio.js", "js/i18n.js?v=3",
+  "../js/config.js", "../js/ads.js", "../js/ads-config.js", "../js/earn.js?v=1", "../css/earn.css?v=1", "img/icon-192.png", "manifest.json"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("bb-") && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

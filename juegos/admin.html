@@ -17,6 +17,16 @@
   <div class="panel"><h3>BLOCK BARONS (juego #2)</h3><div id="bbSum" class="small muted">…</div>
     <p class="small muted">Los bloques de monedas JC se reparten solos en el servidor cada 10 min (se ponen al día cuando alguien entra; hasta 24 h). Los mineros simulados («bots») solo existen en el código para que la liga tenga competencia: no cobran nada ni entran al ranking con premios. Las compras de gemas hechas desde BLOCK BARONS aparecen arriba con el juego <b>block-barons</b> y se aprueban igual (las gemas son de la cuenta y sirven en todos los juegos).</p></div>
   <div class="panel"><h3>Jugadores</h3><div class="row"><input id="q" placeholder="correo o id (g…)" style="flex:1"><button class="btn small" id="search" type="button">Buscar</button></div><div id="players"></div></div>
-  <div class="panel"><h3>Encuestas y retiros de dinero</h3><p class="small">Los retiros de saldo de encuestas se aprueban en <a href="../surveybingo/admin.html">Survey Bingo JC · Admin</a> (misma billetera). Monedas/gemas de los juegos nunca se retiran.</p></div>
+  <div class="panel" id="earnBox"><h3>Dinero real · Invitar amigos y Torneo del Mes</h3>
+    <p class="small muted">Comprar nunca da dinero. Dinero real solo por: comisión de <b>10 %</b> de las compras aprobadas de amigos invitados (un nivel, pendiente 7 días) y premios del Torneo del Mes de BLOCK BARONS (los confirmás al cierre). Los retiros de esta billetera se pagan a mano (mín. US$5, USDT o Payoneer, 18+).</p>
+    <div id="earnSum" class="small">…</div>
+    <h4>Retiros de la billetera JC Juegos</h4><div id="payList"></div>
+    <h4>Comisiones por invitar</h4><div id="comList"></div>
+    <h4>Torneo del Mes · pozo</h4>
+    <form id="tourCfg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end"><label>% ventas mes ant.<input id="tcPct" type="number" step="0.5" min="0" max="50"></label><label>Fijo (US$)<input id="tcFixed" type="number" step="1" min="0"></label><label>Mínimo (US$)<input id="tcMin" type="number" step="1" min="0"></label><button class="btn small" style="grid-column:1/-1">Guardar pozo</button></form>
+    <div class="row"><h4>Resultados del mes</h4><span><input id="tcMonth" placeholder="AAAA-MM" style="width:110px"> <button class="btn small" id="tcLoad" type="button">Ver</button></span></div>
+    <div id="tourBox" class="small"></div>
+  </div>
+  <div class="panel"><h3>Encuestas y retiros de dinero</h3><p class="small">Los retiros de saldo de encuestas se aprueban en <a href="../surveybingo/admin.html">Survey Bingo JC · Admin</a> (billetera de encuestas). Los retiros de comisiones y premios del torneo se aprueban arriba. Monedas/gemas de los juegos nunca se retiran.</p></div>
 </section></main>
-<script type="module" src="js/admin.js?v=2"></script></body></html>
+<script type="module" src="js/admin.js?v=3"></script></body></html>

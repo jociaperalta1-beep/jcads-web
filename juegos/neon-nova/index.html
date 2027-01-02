@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/game.css?v=2">
+<link rel="stylesheet" href="../css/earn.css?v=1">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -50,6 +51,8 @@
         <button class="btn" id="bHelp" data-t="help"></button>
       </div>
       <button class="btn survey wide" id="bSurveys" data-t="surveysBtn"></button>
+      <div class="grid2"><button class="btn" data-go="invite" data-t="invite"></button><button class="btn" data-go="cash" data-t="cash"></button></div>
+      <a class="btn wide earn-nntour" href="../block-barons/#tour" data-t="tourBtn"></a>
       <button class="btn ghost" id="bAdBreak" hidden></button>
       <p class="offline" id="offlineNote" hidden data-t="offline"></p>
       <a class="storelink" href="../" data-t="store"></a>
@@ -149,6 +152,16 @@
     </div>
   </section>
 
+  <!-- Dinero real: Invitar amigos y Billetera (js/earn.js; sin anuncios) -->
+  <section id="s-invite" class="screen" hidden>
+    <header class="bar"><button class="btn back" data-go="back">‹</button><h2 data-t="inviteS"></h2><span></span></header>
+    <div class="scroll"><div id="earnInvite"></div></div>
+  </section>
+  <section id="s-cash" class="screen" hidden>
+    <header class="bar"><button class="btn back" data-go="back">‹</button><h2 data-t="cashS"></h2><span></span></header>
+    <div class="scroll"><div id="earnCash"></div></div>
+  </section>
+
   <!-- Récords -->
   <section id="s-scores" class="screen" hidden>
     <header class="bar"><button class="btn back" data-go="back">‹</button><h2 data-t="scores"></h2><span></span></header>
@@ -196,6 +209,6 @@
   <button class="btn primary wide" id="abClaim" disabled></button><button class="btn ghost" id="abClose" data-t="close"></button></div></div>
 <div id="toast" hidden></div>
 
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

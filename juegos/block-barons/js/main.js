@@ -6,6 +6,8 @@ import { Room, drawMiner, RARITY, RAR_COL, rarityOf, minerIcon, rackIcon, decorI
 import { GAMES, thumb } from "./minigames.js?v=3";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd } from "../../js/ads.js";
+import { captureRef, guestBody, afterGuest, createEarn } from "../../js/earn.js?v=1";
+captureRef();   // ?ref=CODIGO (Invitar amigos): solo cuenta al crear la cuenta
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,7 +46,8 @@ async function loadState() { setS(await api("/juegos/mining/state")); }
 async function ensureSession() {
   try { CAT = await api("/juegos/mining/catalog", { auth: false }); localStorage.setItem(CATK, JSON.stringify(CAT)); } catch { CAT = JSON.parse(localStorage.getItem(CATK) || "null"); }
   if (localStorage.getItem(TOKEN)) { try { await loadState(); return; } catch (e) { if (e.status === 401) localStorage.removeItem(TOKEN); else throw e; } }
-  const r = await api("/juegos/auth/guest", { method: "POST", auth: false, body: { lang: L() } });
+  const r = await api("/juegos/auth/guest", { method: "POST", auth: false, body: await guestBody(L()) });
+  afterGuest(r);
   localStorage.setItem(TOKEN, r.token); localStorage.setItem("nn.me", JSON.stringify(r.me)); await loadState();
 }
 async function loadMe() { try { ME = await api("/juegos/me"); localStorage.setItem("nn.me", JSON.stringify(ME)); } catch { /* nada */ } }
@@ -57,13 +60,15 @@ function go(name, push = true) {
   if (TOP.includes(name)) hist = [];
   $$(".view").forEach((v) => (v.hidden = v.id !== "v-" + name)); view = name;
   $$("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.nav === name || (!TOP.includes(name) && b.dataset.nav === "more")));
-  const R = { base: renderBase, arcade: renderArcade, shop: renderShop, league: renderLeague, more: renderMore, pass: renderPass, event: renderEvent, sets: renderSets, gems: renderGems, account: renderAccount, surveys: renderSurveys, settings: renderSettings, help: renderHelp }[name];
+  earn.stop();
+  const R = { tour: () => earn.renderTour($("#earnTour")), invite: () => earn.renderInvite($("#earnInvite")), cash: () => earn.renderCash($("#earnCash")), base: renderBase, arcade: renderArcade, shop: renderShop, league: renderLeague, more: renderMore, pass: renderPass, event: renderEvent, sets: renderSets, gems: renderGems, account: renderAccount, surveys: renderSurveys, settings: renderSettings, help: renderHelp }[name];
   if (R) R();
   placeAds(name);
   playMusic("base");
   $("#views").scrollTop = 0; const sc = $("#v-" + name + " .scroll"); if (sc) sc.scrollTop = 0;
 }
 function back() { go(hist.pop() || "more", false); }
+const earn = createEarn({ api, lang: L, toast, game: "block-barons", gameName: "BLOCK BARONS", accountGo: 'data-go="account"', arcadeGo: 'data-nav="arcade"' });
 document.addEventListener("click", (e) => {
   const n = e.target.closest("[data-nav]"); if (n) { initAudio(); sfx.tab(); go(n.dataset.nav); return; }
   const b = e.target.closest("[data-go]"); if (b) { sfx.click(); go(b.dataset.go); return; }
@@ -210,6 +215,9 @@ function renderArcade() {
   $$("[data-th]").forEach((c) => thumb(c.dataset.th, c));
   $("#boostList").innerHTML = S.boosts.length ? S.boosts.map((b) => `<div class="boost"><span>${esc(t("g_" + b.source))} · <b class="cy">+${fmtH(b.power)}</b></span><span class="muted">${t("expiresIn", { t: dur((new Date(b.expires_at).getTime() - now()) / 1000) })}</span></div>`).join("") : `<p class="muted small">${t("noBoosts")}</p>`;
   $("#boostCap").textContent = t("boostCap", { c: fmtH(S.power.temp_cap) });
+  earn.tourBrief().then((tb) => { if (!tb || view !== "arcade") return; $("#arcTour").hidden = false;
+    $("#arcTourT").textContent = t("tourBanner", { p: "US$ " + Number(tb.pool_usd).toFixed(2) });
+    $("#arcTourS").textContent = t("tourBannerSub", { n: fmt(tb.my_points), t: dur((new Date(tb.ends_at).getTime() - now()) / 1000) }); });
 }
 $("#gameList").addEventListener("click", (e) => { const b = e.target.closest("[data-game]"); if (b) playGame(b.dataset.game); });
 $("#bRefill").addEventListener("click", async () => {
@@ -559,7 +567,7 @@ async function boot() {
   room = new Room($("#room"));
   try { await ensureSession(); }
   catch (e) { $("#v-loading p").textContent = e.message || t("offline"); setTimeout(boot, 5000); return; }
-  applyI18n(); go("base", false); renderChips();
+  applyI18n(); const h0 = location.hash.slice(1); go(["tour", "invite", "cash"].includes(h0) ? h0 : "base", false); renderChips();
   requestAnimationFrame(roomLoop); setInterval(tickBlock, 1000); tickBlock();
   setInterval(() => { if (!document.hidden && view === "base") loadState().then(() => view === "base" && renderBase()).catch(() => {}); }, 60000);
   const unlock = () => { initAudio(); applySettings(); playMusic("base"); removeEventListener("pointerdown", unlock); removeEventListener("keydown", unlock); };

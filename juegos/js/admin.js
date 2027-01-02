@@ -11,6 +11,7 @@ async function api(path, { method = "GET", body, auth = true } = {}) {
 function show(on) { $("#gate").hidden = on; $("#panel").hidden = !on; }
 const when = (s) => (s ? new Date(s).toLocaleString() : "");
 async function load() {
+  loadEarn();
   try {
     const s = await api("/juegos/admin/summary");
     $("#sum").innerHTML = `Jugadores: <b>${s.players}</b> (con correo ${s.linked}) · Compras pendientes: <b class="${s.pending_orders ? "warn" : ""}">${s.pending_orders}</b> · Aprobadas: ${s.approved_orders} (US$ ${s.usdt_approved}) · Partidas 24 h: ${s.runs_today} · Binance ID ${esc(s.binance_id)}`;
@@ -67,4 +68,58 @@ $("#players").addEventListener("click", async (e) => {
 });
 $("#flt").addEventListener("change", load);
 $("#out").addEventListener("click", () => { sessionStorage.removeItem(KEY); show(false); });
+/* ---------------- Dinero real: comisiones, retiros de la billetera JC Juegos y Torneo del Mes ---------------- */
+const ST = { pending: "pendiente", available: "disponible", held: "RETENIDA", cancelled: "anulada", approved: "aprobado", paid: "pagado", rejected: "rechazado" };
+let tourMonth = "";
+async function loadEarn() {
+  try {
+    const e = await api("/juegos/admin/earn");
+    const T = e.totals;
+    $("#earnSum").innerHTML = `Comisiones: pendientes US$ ${esc(T.pending)} · <span class="${T.held !== "0.00" ? "warn" : ""}">retenidas US$ ${esc(T.held)}</span> · liberadas US$ ${esc(T.available)} · saldo total en billeteras US$ ${esc(T.balances)} · retiros por revisar: <b class="${T.payouts_pending ? "warn" : ""}">${T.payouts_pending}</b> · mínimo de retiro US$ ${esc(e.min_withdraw_usd)}`;
+    $("#payList").innerHTML = e.payouts.length ? e.payouts.map((w) => `<div class="o"><b>US$ ${esc(w.usd)}</b> · ${esc(w.method)} · <b>${esc(ST[w.status] || w.status)}</b> · ${esc(when(w.created_at))}<br>
+      Destino: <code>${esc(w.destination)}</code><br><span class="muted">${esc(w.email)} · jugador ${esc(w.player)} · 18+: ${w.adult ? "sí" : "no"} · IP ${esc(w.ip)} · cuentas en el mismo dispositivo: <span class="${w.same_device_accounts > 1 ? "warn" : ""}">${w.same_device_accounts}</span> · saldo ahora US$ ${esc(w.balance_now_usd)}</span>${w.note ? `<br><i>${esc(w.note)}</i>` : ""}
+      ${["pending", "approved"].includes(w.status) ? `<div class="acts">${w.status === "pending" ? `<button class="btn small" data-w="approve" data-id="${w.id}">Aprobar</button>` : ""}<button class="btn primary small" data-w="paid" data-id="${w.id}">Marcar pagado</button><button class="btn small" data-w="reject" data-id="${w.id}">Rechazar (devuelve saldo)</button></div>` : ""}</div>`).join("") : "<p class='muted'>Sin retiros.</p>";
+    $("#comList").innerHTML = e.commissions.length ? e.commissions.map((c) => `<div class="o"><b>US$ ${esc(c.usd)}</b> (10 % de ${esc(c.amount)} USDT) · <b class="${c.status === "held" ? "warn" : ""}">${esc(ST[c.status] || c.status)}</b> · ${esc(when(c.created_at))}${c.status === "pending" ? ` → disponible ${esc(when(c.available_at))}` : ""}<br>
+      <span class="muted">Invitó: ${esc(c.referrer && c.referrer.email)} · compró: ${esc(c.referee && c.referee.email)} · orden Binance ${esc(c.order && c.order.binance_order_id)} · IP compra ${esc(c.order && c.order.ip)}</span>${c.note ? `<br><i>${esc(c.note)}</i>` : ""}
+      ${["pending", "held"].includes(c.status) ? `<div class="acts">${c.status === "held" ? `<button class="btn primary small" data-c="release" data-id="${c.id}">Liberar</button>` : ""}<button class="btn small" data-c="cancel" data-id="${c.id}">Anular</button></div>` : ""}</div>`).join("") : "<p class='muted'>Sin comisiones todavía.</p>";
+    $("#tcPct").value = e.tour.pct; $("#tcFixed").value = e.tour.fixed_usd; $("#tcMin").value = e.tour.min_usd;
+    if (!tourMonth) { tourMonth = e.tour.previous; $("#tcMonth").value = tourMonth; }
+    loadTour();
+  } catch (ex) { $("#earnSum").textContent = "No disponible: " + ex.message; }
+}
+async function loadTour() {
+  try {
+    const t = await api("/juegos/admin/tour/" + encodeURIComponent(tourMonth));
+    const canConfirm = t.ended && t.status !== "confirmed";
+    $("#tourBox").innerHTML = `<p>Mes <b>${esc(t.month)}</b> · ${t.status === "confirmed" ? "<b class='ok'>CONFIRMADO</b>" : t.ended ? "<b class='warn'>terminado, falta confirmar</b>" : "en curso (termina " + esc(when(t.ends_at)) + ")"} · pozo <b>US$ ${esc(t.pool_usd)}</b> (ventas del mes anterior US$ ${esc(t.sales_prev_usd)})</p>
+      ${t.rows.length ? t.rows.map((r) => `<div class="o">${r.rank ? "#" + r.rank : "<span class='warn'>EXCLUIDO</span>"} · <b>${esc(r.email)}</b> ${r.nick ? "(" + esc(r.nick) + ")" : ""} · ${r.points} pts · ${r.games} partidas en ${r.days} días · premio <b>US$ ${esc(r.prize_usd)}</b><br>
+        <span class="muted">jugador ${esc(r.id)} · desde ${esc(when(r.created_at))} · IP alta ${esc(r.signup_ip)} · cuentas en el mismo dispositivo: <span class="${r.same_device_accounts > 1 ? "warn" : ""}">${r.same_device_accounts}</span></span>
+        ${t.status !== "confirmed" ? `<div class="acts"><button class="btn small" data-x="${r.excluded ? "0" : "1"}" data-id="${esc(r.id)}">${r.excluded ? "Volver a incluir" : "Excluir (trampa)"}</button></div>` : ""}</div>`).join("") : "<p class='muted'>Nadie sumó puntos ese mes.</p>"}
+      ${canConfirm ? `<button class="btn primary" id="tcConfirm" type="button">Confirmar resultados y acreditar premios (una sola vez)</button>` : ""}`;
+  } catch (ex) { $("#tourBox").textContent = ex.message; }
+}
+$("#payList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-w]"); if (!b) return;
+  const note = prompt(b.dataset.w === "paid" ? "¿Ya enviaste el pago? Nota/ID de transacción (el jugador la ve):" : b.dataset.w === "reject" ? "Motivo del rechazo (el saldo vuelve a la billetera):" : "Nota opcional:", ""); if (note === null) return;
+  try { await api(`/juegos/admin/payouts/${b.dataset.id}`, { method: "POST", body: { action: b.dataset.w, note } }); loadEarn(); } catch (ex) { alert(ex.message); }
+});
+$("#comList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  const note = prompt(b.dataset.c === "cancel" ? "Motivo de la anulación:" : "Nota (por qué se libera):", ""); if (note === null) return;
+  try { await api(`/juegos/admin/commissions/${b.dataset.id}`, { method: "POST", body: { action: b.dataset.c, note } }); loadEarn(); } catch (ex) { alert(ex.message); }
+});
+$("#tourCfg").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await api("/juegos/admin/tour/config", { method: "POST", body: { pct: parseFloat($("#tcPct").value || "0"), fixed_usd: parseFloat($("#tcFixed").value || "0"), min_usd: parseFloat($("#tcMin").value || "0") } }); alert("Guardado. Aplica a los meses que no estén confirmados."); loadEarn(); } catch (ex) { alert(ex.message); }
+});
+$("#tcLoad").addEventListener("click", () => { tourMonth = $("#tcMonth").value.trim(); loadTour(); });
+$("#tourBox").addEventListener("click", async (e) => {
+  const x = e.target.closest("button[data-x]");
+  if (x) { try { await api(`/juegos/admin/tour/${tourMonth}/exclude`, { method: "POST", body: { player: x.dataset.id, exclude: x.dataset.x === "1" } }); loadTour(); } catch (ex) { alert(ex.message); } return; }
+  if (e.target.id === "tcConfirm") {
+    if (!confirm(`¿Confirmar el Torneo ${tourMonth}? Se acreditan los premios en USDT a las billeteras del top 10. No se puede deshacer.`)) return;
+    try { const r = await api(`/juegos/admin/tour/${tourMonth}/confirm`, { method: "POST" }); alert(`Listo: pozo US$ ${r.pool_usd}, ${r.results.length} ganadores acreditados.`); loadEarn(); } catch (ex) { alert(ex.message); }
+  }
+});
+
 if (tok()) { show(true); load(); } else show(false);

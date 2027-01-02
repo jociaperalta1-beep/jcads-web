@@ -1,0 +1,40 @@
+/* JC Juegos — pantallas Invitar amigos, Billetera y Torneo del Mes (compartidas por los juegos) */
+.earn-hero{text-align:center;background:linear-gradient(160deg,rgba(109,255,142,.13),rgba(79,243,255,.08) 45%,rgba(255,79,216,.12)),var(--panel)}
+.earn-hero h3{margin:6px 0}.earn-hero p{margin:6px 0}
+.earn-big{font-size:clamp(30px,9vw,44px);font-weight:900;letter-spacing:.02em;color:var(--gr,#6dff8e);text-shadow:0 0 18px rgba(109,255,142,.45);line-height:1.1;margin:4px 0}
+.earn-tour .earn-big{color:var(--yl,#ffd447);text-shadow:0 0 18px rgba(255,212,71,.5)}
+.earn-cd{margin-top:8px;display:inline-flex;gap:8px;align-items:baseline;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.3)}
+.earn-cd b{font-variant-numeric:tabular-nums;color:var(--cy)}
+.earn-link small{color:var(--mut)}
+.earn-url{font:700 14px/1.35 ui-monospace,"Courier New",monospace;color:var(--cy);word-break:break-all;background:rgba(0,0,0,.35);border:1px dashed var(--line);border-radius:10px;padding:10px;margin:6px 0;user-select:all;-webkit-user-select:all}
+.earn-code{font-size:13px;color:var(--mut)}.earn-code b{color:var(--txt);letter-spacing:.15em}
+.earn-share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.earn-share .btn{width:100%;margin:0;padding:11px 6px;font-size:14px;flex:none}
+.earn-wa{background:linear-gradient(180deg,#25d366,#128c4a)!important;border-color:#25d366!important;color:#fff!important}
+.earn-tg{background:linear-gradient(180deg,#2aabee,#1c7fc0)!important;border-color:#2aabee!important;color:#fff!important}
+.earn-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.earn-stats>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.earn-stats b{font-size:15px;white-space:nowrap}.earn-stats small{font-size:11px;color:var(--mut)}
+@media (max-width:360px){.earn-stats{grid-template-columns:repeat(2,1fr)}}
+.ok{color:var(--gr,#6dff8e)}.warnc{color:var(--yl,#ffd447)}
+.earn-st{font-weight:800}.earn-pending{color:var(--yl)}.earn-available{color:var(--gr)}.earn-held{color:#ffa45a}.earn-cancelled{color:#ff9bb0}
+.earn-me{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.earn-me>div{display:flex;flex-direction:column}.earn-me b{font-size:22px}.earn-me small{color:var(--mut);font-size:12px}
+.earn-me>.earn-today,.earn-me>p,.earn-me>.btn{grid-column:1/-1}
+.earn-today i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}
+.earn-today u{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr));border-radius:9px}
+.earn-th{display:flex;justify-content:space-between;align-items:baseline}.earn-th h3{margin:4px 0}
+.earn-prz{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.earn-prz span{font-size:11px;padding:3px 7px;border-radius:999px;background:rgba(255,212,71,.1);border:1px solid rgba(255,212,71,.3);color:var(--yl)}
+.earn-row{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.earn-row.me{background:rgba(79,243,255,.1);border-radius:10px}
+.earn-rk{text-align:center;font-weight:900;font-size:16px}.earn-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.earn-pt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}.earn-pt small{font-size:10px}
+.earn-pz{font-weight:900;color:var(--yl);font-variant-numeric:tabular-nums}
+.earn-banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--txt);cursor:pointer;border:1px solid rgba(255,212,71,.45);border-radius:16px;padding:10px 12px;margin:10px 0;background:linear-gradient(120deg,rgba(255,212,71,.18),rgba(255,79,216,.12))}
+.earn-banner b{font-size:22px}.earn-banner span{flex:1;display:flex;flex-direction:column}.earn-banner small{color:var(--mut)}
+.earn-banner em{font-style:normal;font-weight:900;color:var(--yl)}
+.earn-nntour{border-color:rgba(255,212,71,.5)!important;color:var(--yl)!important;background:linear-gradient(120deg,rgba(255,212,71,.16),rgba(255,79,216,.1))!important;text-decoration:none}
+#s-title .title-main{overflow-y:auto;justify-content:safe center}
+#earnCash .ord>span:first-child,#earnInvite .ord>span:first-child{min-width:0;overflow-wrap:anywhere}
+#earnCash .ord>span:last-child{flex:0 0 auto;text-align:right}
+.earn-share a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}

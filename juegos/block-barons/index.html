@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/bb.css?v=3">
+<link rel="stylesheet" href="../css/earn.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -73,6 +74,7 @@
         <p class="muted small" id="arcIntro"></p>
         <div class="energy panel"><div><small data-t="energy"></small><b id="enNow">10/10</b><span class="muted small" id="enNext"></span></div>
           <button class="btn small gembtn" id="bRefill"></button></div>
+        <button class="earn-banner" data-go="tour" id="arcTour" hidden><b>🏆</b><span><em id="arcTourT"></em><small id="arcTourS"></small></span><i>›</i></button>
         <div class="games" id="gameList"></div>
         <div class="panel"><h3 data-t="activeBoosts"></h3><div id="boostList"></div><p class="muted small" id="boostCap"></p></div>
         <div class="adslot strip" id="adArcade" hidden></div>
@@ -103,6 +105,9 @@
     <section class="view" id="v-more" hidden>
       <div class="scroll">
         <div class="menu">
+          <button class="mi tourmi" data-go="tour"><b>🏆</b><span data-t="tour"></span><small id="miTour" data-t="tourSub"></small></button>
+          <button class="mi" data-go="invite"><b>🤝</b><span data-t="invite"></span><small data-t="inviteSub"></small></button>
+          <button class="mi" data-go="cash"><b>💵</b><span data-t="cash"></span><small data-t="cashSub"></small></button>
           <button class="mi" data-go="pass"><b>🎟</b><span data-t="pass"></span><small id="miPass"></small></button>
           <button class="mi" data-go="event"><b>☀</b><span data-t="event"></span><small id="miEvent"></small></button>
           <button class="mi" data-go="sets"><b>🧩</b><span data-t="sets"></span><small id="miSets"></small></button>
@@ -217,6 +222,17 @@
       </div>
     </section>
 
+    <!-- DINERO REAL: Torneo del Mes, Invitar amigos, Billetera (js/earn.js; sin anuncios) -->
+    <section class="view" id="v-tour" hidden>
+      <div class="scroll"><div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="tour"></h2></div><div id="earnTour"></div></div>
+    </section>
+    <section class="view" id="v-invite" hidden>
+      <div class="scroll"><div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="invite"></h2></div><div id="earnInvite"></div></div>
+    </section>
+    <section class="view" id="v-cash" hidden>
+      <div class="scroll"><div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="cash"></h2></div><div id="earnCash"></div></div>
+    </section>
+
     <!-- AJUSTES -->
     <section class="view" id="v-settings" hidden>
       <div class="scroll"><div class="head"><button class="btn back" data-back>‹</button><h2 class="vt" data-t="settings"></h2></div><div class="panel" id="setBox"></div></div>
@@ -262,6 +278,6 @@
 <div id="toast" hidden></div>
 <div id="fly"></div>
 
-<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

@@ -5,6 +5,8 @@ import { t, setLang, getLang } from "./i18n.js?v=2";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend } from "./audio.js";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd, rewardBreakOn } from "../../js/ads.js";
+import { captureRef, guestBody, afterGuest, createEarn } from "../../js/earn.js?v=1";
+captureRef();   // ?ref=CODIGO (Invitar amigos): solo cuenta al crear la cuenta
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -35,7 +37,7 @@ async function ensureSession() {
       try { setMe(await api("/juegos/me")); }
       catch (e) { if (e.status === 401) { localStorage.removeItem(TOKEN); } else throw e; }
     }
-    if (!localStorage.getItem(TOKEN)) { const r = await api("/juegos/auth/guest", { method: "POST", auth: false, body: { lang: getLang() } }); localStorage.setItem(TOKEN, r.token); setMe(r.me); }
+    if (!localStorage.getItem(TOKEN)) { const r = await api("/juegos/auth/guest", { method: "POST", auth: false, body: await guestBody(getLang()) }); afterGuest(r); localStorage.setItem(TOKEN, r.token); setMe(r.me); }
     online = true;
   } catch (e) {
     online = false;
@@ -67,12 +69,14 @@ function show(name, push = true) {
   if (push && current !== name && current !== "loading" && current !== "result") stack.push(current);
   $$(".screen").forEach((s) => (s.hidden = s.id !== "s-" + name));
   current = name;
-  const r = { surveys: renderSurveys, title: renderTitle, map: renderMap, armory: renderArmory, gems: renderGems, account: renderAccount, scores: renderScores, settings: renderSettings }[name];
+  earn.stop();
+  const r = { invite: () => earn.renderInvite($("#earnInvite")), cash: () => earn.renderCash($("#earnCash")), surveys: renderSurveys, title: renderTitle, map: renderMap, armory: renderArmory, gems: renderGems, account: renderAccount, scores: renderScores, settings: renderSettings }[name];
   if (r) r();
   renderWallet(); placeAds(name);
-  if (["surveys", "title", "map", "armory", "gems", "account", "scores", "settings", "help"].includes(name)) playMusic("menu");
+  if (["invite", "cash", "surveys", "title", "map", "armory", "gems", "account", "scores", "settings", "help"].includes(name)) playMusic("menu");
 }
 function back() { show(stack.pop() || "title", false); }
+const earn = createEarn({ api, lang: getLang, toast, game: "neon-nova", gameName: "NEON NOVA", accountGo: 'data-go="account"', arcadeGo: "" });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]"); if (!b) return;
   sfx.click(); const g = b.dataset.go; g === "back" ? back() : show(g);

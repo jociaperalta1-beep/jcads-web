@@ -1,5 +1,7 @@
 /* JC Juegos — tienda: idioma ES/EN, packs en vivo desde la API, anuncios solo para jugadores gratis. */
 import { API_BASE } from "./config.js";
+import { captureRef } from "./earn.js?v=1";
+captureRef();   // ?ref=CODIGO de "Invitar amigos": se guarda hasta que el juego cree la cuenta
 import { mountBanner, mountNative } from "./ads.js";
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 let lang = localStorage.getItem("nn.lang") || "es";
