@@ -6,6 +6,7 @@ import { Room, drawMiner, RARITY, RAR_COL, rarityOf, minerIcon, rackIcon, decorI
 import { GAMES, thumb } from "./minigames.js?v=3";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd } from "../../js/ads.js";
+import { agInterstitial } from "../../js/adsgram.js?v=1";
 import { captureRef, guestBody, afterGuest, createEarn } from "../../js/earn.js?v=1";
 captureRef();   // ?ref=CODIGO (Invitar amigos): solo cuenta al crear la cuenta
 
@@ -261,6 +262,8 @@ function showResult(id, o) {
   $("#rBack").onclick = () => { closeResult(); go("base"); };
   clearAd($("#adResult")); if (adsOn()) mountBanner($("#adResult"), "rect", t("ad"));   // entre actividades, nunca durante el juego
   $("#m-result").hidden = false; o.power > 0 ? sfx.win() : sfx.over();
+  // Telegram: interstitial Adsgram tras el resultado del minijuego (tope 1 cada 3 min; sin premio; nada si tiene «Sin anuncios»)
+  setTimeout(() => agInterstitial("block-barons", !!(S && S.ads !== false), { still: () => !$("#m-result").hidden && !mgRun, pause: (p) => suspend(p) }), 900);
 }
 function closeResult() { $("#m-result").hidden = true; clearAd($("#adResult")); }
 

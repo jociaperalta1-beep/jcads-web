@@ -5,6 +5,7 @@ import { t, setLang, getLang } from "./i18n.js?v=2";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend } from "./audio.js";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd, rewardBreakOn } from "../../js/ads.js";
+import { agInterstitial } from "../../js/adsgram.js?v=1";
 import { captureRef, guestBody, afterGuest, createEarn } from "../../js/earn.js?v=1";
 captureRef();   // ?ref=CODIGO (Invitar amigos): solo cuenta al crear la cuenta
 
@@ -262,6 +263,8 @@ function showResult(res, srv) {
   ab.hidden = !(online && adsOn() && rewardBreakOn() && me && me.adbreak && me.adbreak.left > 0);
   if (!ab.hidden) ab.textContent = `▶ ${t("adBreak", { c: me.adbreak.coins })} · ${t("adBreakLeft", { n: me.adbreak.left })}`;
   renderWallet();
+  // Telegram: interstitial Adsgram en esta pausa natural (tope 1 cada 3 min; sin premio; nada si tiene «Sin anuncios»)
+  setTimeout(() => agInterstitial("neon-nova", !!(online && me && me.ads !== false), { still: () => current === "result" && !$("#s-result").hidden, pause: (p) => suspend(p) }), 700);
 }
 function saveLocalScore(res) {
   if (!res.score) return;
