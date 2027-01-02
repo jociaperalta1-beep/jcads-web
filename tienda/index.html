@@ -70,6 +70,34 @@ let LK={};try{LK=JSON.parse(localStorage.getItem("slf_likes")||"{}")}catch(e){}
 document.addEventListener("click",e=>{const b=e.target.closest(".hrt");if(!b)return;e.preventDefault();e.stopPropagation();const n=b.dataset.n;LK[n]=!LK[n];if(!LK[n])delete LK[n];try{localStorage.setItem("slf_likes",JSON.stringify(LK))}catch(x){}b.classList.toggle("on",!!LK[n]);b.innerHTML=LK[n]?"&#10084;":"&#9825;";b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},true);
 const PRODUCTS=[
  {
+  "name": "Self-Adhesive Cable Clips Organizer 60pcs",
+  "cat": "Home",
+  "price": 3.54,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S68590e86024048ebaeec74ed1b12ba18I.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3k2BsoM"
+ },
+ {
+  "name": "Drill-Free Adhesive Acrylic Wall Shelves",
+  "cat": "Home",
+  "price": 4.71,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sb97bd76adb034f5d8a0adc11f97cc734s.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c2yBJlAG"
+ },
+ {
+  "name": "Rechargeable Smart Item Tracker (iOS & Android)",
+  "cat": "Electronics",
+  "price": 11.57,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/Sa1f48e10c88c415780ff38f8181714ef3.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3ZqZCOY"
+ },
+ {
+  "name": "Crystal Heart Pendant Necklace",
+  "cat": "Jewelry",
+  "price": 5.49,
+  "img": "https://ae-pic-a1.aliexpress-media.com/kf/S7ba83644eb20495eaec43ddd2b3906d34.jpg_480x480.jpg",
+  "link": "https://s.click.aliexpress.com/e/_c3ePX8UU"
+ },
+ {
   "name": "Mini Electric Garlic Chopper USB Rechargeable",
   "cat": "Kitchen",
   "price": 14.53,
