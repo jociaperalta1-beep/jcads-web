@@ -1,9 +1,9 @@
 /* BLOCK BARONS — interfaz, cuenta común de JC Juegos, sala, tienda, arcade, liga, pase, evento, gemas y encuestas.
    Todo saldo/poder lo decide el servidor (/juegos/mining/*). Sin anuncios con premio. */
-import { t, setLang, getLang } from "./i18n.js?v=3";
+import { t, setLang, getLang } from "./i18n.js?v=4";
 import { initAudio, sfx, playMusic, setSfx, setMusic, suspend, vibrate } from "./audio.js";
 import { Room, drawMiner, RARITY, RAR_COL, rarityOf, minerIcon, rackIcon, decorIcon, skinIcon, coolIcon, plugIcon, furnIcon, premIcon } from "./room.js?v=3";
-import { GAMES, thumb } from "./minigames.js?v=3";
+import { GAMES, thumb } from "./minigames.js?v=4";
 import { API_BASE } from "../../js/config.js";
 import { mountBanner, clearAd } from "../../js/ads.js";
 import { agInterstitial } from "../../js/adsgram.js?v=1";
@@ -21,7 +21,7 @@ const dur = (s) => { s = Math.max(0, Math.floor(s)); const d = Math.floor(s / 86
 const LCOL = ["#cd7f32", "#c9d3e6", "#ffd447", "#4ff3ff", "#b58cff", "#ff4fd8"];
 const TOKEN = "nn.token", SBJ = "nn.sbjToken", SET = "bb.settings", CATK = "bb.catalog";
 
-let S = null, CAT = null, ME = null, view = "loading", hist = [], shopTab = "miners", lgTab = "now", pack = "p5", room = null, sheetRack = null, mgRun = null;
+let S = null, CAT = null, ME = null, view = "loading", hist = [], shopTab = "miners", lgTab = "now", pack = "p5", buyFlow = false, focusPay = false, room = null, sheetRack = null, mgRun = null;
 let settings = Object.assign({ music: true, sfx: true, vibrate: true }, JSON.parse(localStorage.getItem(SET) || "{}"));
 let serverSkew = 0;
 
@@ -57,6 +57,7 @@ async function loadMe() { try { ME = await api("/juegos/me"); localStorage.setIt
 const TOP = ["base", "arcade", "shop", "league", "more"];
 function applyI18n() { document.documentElement.lang = L(); $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t))); }
 function go(name, push = true) {
+  if (ED && name !== "base") { if (ED.ops.length) edSave(); else closeSheet(true); }   // salir de la sala con el editor abierto: guarda lo hecho
   if (push && view !== name && view !== "loading") hist.push(view);
   if (TOP.includes(name)) hist = [];
   $$(".view").forEach((v) => (v.hidden = v.id !== "v-" + name)); view = name;
@@ -149,67 +150,152 @@ function tickBlock() {
   }
   if (view === "arcade") { const e = S.energy; if (e.now < e.max && e.next_s > 0) { e.next_s--; $("#enNext").textContent = t("enNext", { t: dur(e.next_s) }); if (e.next_s <= 0) loadState().then(() => view === "arcade" && renderArcade()).catch(() => {}); } }
 }
-function roomLoop() { if (view === "base" && room && S && !document.hidden) room.draw(S, spots()); requestAnimationFrame(roomLoop); }
+function roomLoop() { if (view === "base" && room && S && !document.hidden) room.draw(ED ? Object.assign({}, S, { inv: ED.inv }) : S, spots()); requestAnimationFrame(roomLoop); }
 $("#room").addEventListener("click", (e) => {
   const z = room && room.hit(e.clientX, e.clientY); if (!z) return; sfx.click();
   if (z.kind === "office") { const ls = t("officeLines"); room.say(ls[Math.floor(Math.random() * ls.length)]); return; }
+  if (ED) {   // editor abierto: tocar un rack lo enfoca; si tenés un minero en la mano, lo pone en el primer lugar libre de ese rack
+    if (z.kind !== "rack") return;
+    const r = ED.inv.racks.find((x) => x.u === z.u);
+    if (ED.hold != null && r) { const i = r.s.indexOf(null); if (i < 0) { toast(t("moreRoom")); return; } edPut(r.u, i, ED.hold); return; }
+    return edFocusRack(z.u);
+  }
   if (z.kind === "rack") openEditor(z.u); else if ((S.inv.racks || []).some((r) => !r.on)) openEditor(null); else { shopTab = "racks"; go("shop"); }
 });
-$("#bEdit").addEventListener("click", () => { sfx.click(); openEditor(null); });
+$("#bEdit").addEventListener("click", () => { sfx.click(); ED ? closeSheet() : openEditor(null); });
 $("#bDaily").addEventListener("click", async () => {
   try { const r = await api("/juegos/mining/daily/claim", { method: "POST" }); setS(r.state); sfx.buy(); room && room.burst(20); msg("🎁", t("dailyGot", { d: r.streak }), rewardTxt(r.reward)); renderBase(); }
   catch (e) { toast(e.message); }
 });
 
-/* ---------------- Editor de sala (hoja) ---------------- */
-function openEditor(rackU) { sheetRack = rackU; if (room) room.sel = rackU; $("#shTitle").textContent = t("editTitle"); renderEditor(); $("#sheet").hidden = false; }
-function closeSheet() { $("#sheet").hidden = true; if (room) room.sel = null; }
-$("#shClose").addEventListener("click", closeSheet);
-$("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
-function renderEditor() {
-  const inv = S.inv, byU = {}; inv.miners.forEach((m) => (byU[m.u] = m.m));
-  const placedU = new Set(inv.racks.filter((r) => r.on).flatMap((r) => r.s.filter((u) => u != null)));
-  const free = inv.miners.filter((m) => !placedU.has(m.u)), on = inv.racks.filter((r) => r.on && !r.f), off = inv.racks.filter((r) => !r.on && !r.f), fu = inv.racks.filter((r) => r.f);
-  const pl = S.power.plugs || { used: 0, cap: 0 };
-  let h = `<div class="setrow"><span>🔌 ${t("plugsRow")}</span><b style="${pl.used >= pl.cap ? "color:var(--yl)" : ""}">${pl.used}/${pl.cap}</b>${pl.used >= pl.cap ? `<button class="btn small" data-shop="power">${t("tPower")} ›</button>` : ""}</div>`;
-  const holder = (r) => CAT.racks[r.r] || (CAT.furniture || {})[r.r] || { es: r.r, en: r.r, bonus: 0 };
-  h += `<h3 class="small muted">${t("racksPlaced", { n: on.length, m: spots() })}</h3>`;
-  const rk = (r, fixed) => `<div class="rk ${r.u === sheetRack ? "sel" : ""}" id="rk${r.u}"><h4><span>${esc(nm(holder(r)))} <small class="muted">${holder(r).bonus ? "· " + t("bonus", { b: holder(r).bonus }) : ""}</small></span>${fixed ? "" : `<button class="btn small" data-off="${r.u}">${t("store_")}</button>`}</h4>
-    <div class="slots">${r.s.map((u, i) => u != null && byU[u] ? `<button class="slot full" data-r="${r.u}" data-i="${i}"><img src="${minerIcon(byU[u])}" alt=""><span>${esc(nm(CAT.miners[byU[u]]))}</span></button>` : `<button class="slot" data-r="${r.u}" data-i="${i}">+ ${t("empty")}</button>`).join("")}</div></div>`;
-  h += on.map((r) => `<div class="rk ${r.u === sheetRack ? "sel" : ""}" id="rk${r.u}"><h4><span>${esc(nm(CAT.racks[r.r]))} <small class="muted">${CAT.racks[r.r].bonus ? "· " + t("bonus", { b: CAT.racks[r.r].bonus }) : ""}</small></span><button class="btn small" data-off="${r.u}">${t("store_")}</button></h4>
-    <div class="slots">${r.s.map((u, i) => u != null && byU[u] ? `<button class="slot full" data-r="${r.u}" data-i="${i}"><img src="${minerIcon(byU[u])}" alt=""><span>${esc(nm(CAT.miners[byU[u]]))}</span></button>` : `<button class="slot" data-r="${r.u}" data-i="${i}">+ ${t("empty")}</button>`).join("")}</div></div>`).join("");
-  if (on.length >= spots()) h += `<button class="btn ghost wide" data-shop="room">${t("moreRoom")} ›</button>`;
-  h += `<h3 class="small muted">${t("racksStored")}</h3>` + (off.length ? off.map((r) => `<div class="rk"><h4><span>${esc(nm(CAT.racks[r.r]))} · ${t("slots", { n: r.s.length })}</span><button class="btn small primary" data-on="${r.u}">${t("place")}</button></h4></div>`).join("") : `<p class="muted small">${t("noStored")}</p>`);
-  if (fu.length) h += `<h3 class="small muted">${t("furnTitle")}</h3>` + fu.map((r) => rk(r, true)).join("");
-  h += `<h3 class="small muted">${t("freeMiners")}</h3>` + (free.length ? `<div class="pick">${free.map((m) => `<button data-auto="${m.u}"><img src="${minerIcon(m.m)}" alt=""><span>${esc(nm(CAT.miners[m.m]))}</span><small class="muted">${fmtH(CAT.miners[m.m].power)}</small></button>`).join("")}</div>` : `<p class="muted small">${t("noFree")}</p>`);
-  // decoración
-  h += `<h3 class="small muted">${t("decorTitle")}</h3>`;
-  if (!inv.decor.length) h += `<p class="muted small">${t("noDecor")}</p>`;
-  else h += CAT.decor_spots.map((sp) => { const own = inv.decor.filter((d) => CAT.decor[d].spot === sp); if (!own.length) return "";
-    const cur = inv.placed_decor[sp] || ""; return `<div class="setrow"><span>${t("spot_" + sp)}</span><select data-spot="${sp}" style="width:auto"><option value="">${t("none")}</option>${own.map((d) => `<option value="${d}" ${d === cur ? "selected" : ""}>${esc(nm(CAT.decor[d]))} (+${CAT.decor[d].bonus} %)</option>`).join("")}</select></div>`; }).join("");
-  h += `<h3 class="small muted">${t("skinTitle")}</h3><div class="pick">${inv.skins.map((s) => `<button data-skin="${s}" style="${s === inv.skin ? "border-color:var(--yl)" : ""}"><img src="${skinIcon(s)}" style="width:84px;height:47px" alt=""><span>${esc(nm(CAT.skins[s]))}</span></button>`).join("")}</div>`;
-  $("#shBody").innerHTML = h;
-  if (sheetRack) { const el = $("#rk" + sheetRack); if (el) el.scrollIntoView({ block: "nearest" }); }
+/* ---------------- Editor de sala (2027-01-02) ----------------
+   Borrador local: cada cambio se ve al instante en la sala y recién se manda al servidor con «Guardar» (mismas acciones de /mining/room,
+   en orden). «Cancelar» descarta todo. PC: panel lateral derecho (la sala queda a la vista). Celular/tablet: hoja inferior ≤ 45 % de la pantalla.
+   Colocar: tocá un minero de la bandeja y después un espacio que brilla (o al revés), arrastralo (PC) o tocá un rack en la sala. */
+let ED = null;
+const edPlaced = (inv) => new Set(inv.racks.filter((r) => r.on).flatMap((r) => r.s.filter((u) => u != null)));
+const edPlugs = () => { const cap = (S.power.plugs || {}).cap || 0; return { used: edPlaced(ED.inv).size, cap }; };
+function openEditor(rackU, tab) {
+  ED = { inv: JSON.parse(JSON.stringify(S.inv)), ops: [], tab: tab || "miners", hold: null, target: null };
+  sheetRack = rackU; if (room) room.sel = rackU;
+  document.documentElement.style.setProperty("--toph", $(".top").offsetHeight + "px");
+  $("#shTitle").textContent = t("editTitle"); renderEditor(); $("#sheet").hidden = false; document.body.classList.add("editing");
+  requestAnimationFrame(() => $("#sheet").classList.add("open"));
+  if (rackU) edFocusRack(rackU);
 }
-async function roomAct(body) { try { setS(await api("/juegos/mining/room", { method: "POST", body })); sfx.place(); renderEditor(); if (view === "base") renderBase(); } catch (e) { toast(e.message); } }
+function closeSheet(force) {
+  if (!ED) { $("#sheet").hidden = true; return; }
+  if (!force && ED.ops.length && !confirm(t("edDiscard"))) return;
+  ED = null; $("#sheet").classList.remove("open"); document.body.classList.remove("editing");
+  setTimeout(() => { if (!ED) $("#sheet").hidden = true; }, 220);
+  if (room) room.sel = null;
+}
+$("#shClose").addEventListener("click", () => { sfx.click(); closeSheet(); });
+$("#edCancel").addEventListener("click", () => { sfx.click(); closeSheet(true); });
+$("#edSave").addEventListener("click", edSave);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && ED && !$("#sheet").hidden) { if (ED.hold || ED.target) { ED.hold = ED.target = null; renderEditor(); } else closeSheet(); } });
+// aplica una acción al borrador igual que el servidor; devuelve un error o null
+function edApply(op) {
+  const inv = ED.inv, r = op.rack != null ? inv.racks.find((x) => x.u === op.rack) : null;
+  if (op.action === "miner") {
+    if (!r || !r.on || op.slot >= r.s.length) return t("moreRoom");
+    const already = edPlaced(inv).has(op.miner);
+    if (!already && r.s[op.slot] == null && edPlugs().used >= edPlugs().cap) return t("edNoRoomPlugs");
+    inv.racks.forEach((x) => (x.s = x.s.map((u) => (u === op.miner ? null : u)))); r.s[op.slot] = op.miner;
+  } else if (op.action === "unminer") r.s[op.slot] = null;
+  else if (op.action === "rack_on") { const n = inv.racks.filter((x) => x.on && !x.f).length; if (!r.f && n >= spots()) return t("moreRoom"); r.on = true; }
+  else if (op.action === "rack_off") { if (r.f) return null; r.on = false; r.s = r.s.map(() => null); }
+  else if (op.action === "decor") { if (op.item) inv.placed_decor[op.spot] = op.item; else delete inv.placed_decor[op.spot]; }
+  else if (op.action === "skin") inv.skin = op.item;
+  return null;
+}
+function edDo(op) {
+  const err = edApply(op); if (err) { toast(err); sfx.miss && sfx.miss(); return false; }
+  ED.ops.push(op); ED.hold = ED.target = null; sfx.place(); renderEditor(); return true;
+}
+function edPut(rackU, slot, minerU) { if (edDo({ action: "miner", rack: rackU, slot, miner: minerU })) { const el = document.querySelector(`#shBody .slot[data-r="${rackU}"][data-i="${slot}"]`); if (el) el.classList.add("pop"); } }
+async function edSave() {
+  if (!ED || ED.saving) return;
+  if (!ED.ops.length) { closeSheet(true); toast(t("edNoChanges")); return; }
+  ED.saving = true;
+  const ops = ED.ops.slice(); $("#edSave").disabled = true;
+  try { for (const op of ops) setS(await api("/juegos/mining/room", { method: "POST", body: op })); }
+  catch (e) { toast(e.message, 4000); try { await loadState(); } catch { /* nada */ } $("#edSave").disabled = false; ED.ops = []; closeSheet(true); renderBase(); return; }
+  $("#edSave").disabled = false; closeSheet(true); sfx.buy(); toast(t("edSaved")); if (room) room.burst(14); renderBase();
+}
+function edFocusRack(u) { ED.tab = "miners"; sheetRack = u; if (room) room.sel = u; renderEditor(); const el = $("#rk" + u); if (el) { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
+function renderEditor() {
+  if (!ED) return;
+  const inv = ED.inv, byU = {}; inv.miners.forEach((m) => (byU[m.u] = m.m));
+  const placed = edPlaced(inv), free = inv.miners.filter((m) => !placed.has(m.u)).sort((a, c) => CAT.miners[c.m].power - CAT.miners[a.m].power);
+  const on = inv.racks.filter((r) => r.on && !r.f), off = inv.racks.filter((r) => !r.on && !r.f), fu = inv.racks.filter((r) => r.f && r.on);
+  const holder = (r) => CAT.racks[r.r] || (CAT.furniture || {})[r.r] || { es: r.r, en: r.r, bonus: 0 };
+  $$("#edTabs button").forEach((b) => b.classList.toggle("on", b.dataset.edtab === ED.tab));
+  const n = ED.ops.length; $("#edSave").textContent = n ? t("edSaveN", { n }) : t("edSave"); $("#edSave").classList.toggle("dirty", n > 0);
+  $("#edPend").textContent = n ? t("edPending", { n }) : ""; $("#edPend").hidden = !n;
+  const holdName = ED.hold != null && byU[ED.hold] ? nm(CAT.miners[byU[ED.hold]]) : "";
+  $("#edHint").innerHTML = ED.tab === "miners" ? (holdName ? `👉 ${esc(t("edHold", { n: holdName }))} <span class="muted">${matchMedia("(pointer:fine)").matches ? t("edHoldDrag") : ""}</span>` : ED.target ? `👇 ${t("edSlotPick")}` : `💡 ${t("edHint")}`)
+    : `💡 ${t({ racks: "edRacksHint", decor: "edDecorHint", skin: "edSkinHint" }[ED.tab])}`;
+  $("#edHint").classList.toggle("act", !!(holdName || ED.target));
+  let h = "";
+  if (ED.tab === "miners") {
+    const pl = edPlugs();
+    h += `<div class="ed-tray"><div class="ed-trayh"><b>${t("edTray")}</b><span class="${pl.used >= pl.cap ? "warn" : ""}">🔌 ${pl.used}/${pl.cap}</span></div>`;
+    h += free.length ? `<div class="ed-traylist">${free.map((m) => `<button class="tm ${ED.hold === m.u ? "held" : ""}" data-hold="${m.u}" draggable="true" title="${esc(nm(CAT.miners[m.m]))}"><img src="${minerIcon(m.m)}" alt="" draggable="false"><span>${esc(nm(CAT.miners[m.m]))}</span><small>${fmtH(CAT.miners[m.m].power)}</small></button>`).join("")}</div>`
+      : `<p class="muted small">${t("noFree")} <button class="btn small" data-shop="miners">${t("tMiners")} ›</button></p>`;
+    h += `</div>`;
+    const canPlace = ED.hold != null;
+    const rk = (r) => `<div class="rk ${r.u === sheetRack ? "sel" : ""}" id="rk${r.u}" data-rk="${r.u}"><h4><span>${esc(nm(holder(r)))} <small class="muted">${holder(r).bonus ? "· " + t("bonus", { b: holder(r).bonus }) : ""}</small></span><small class="muted">${r.s.filter((u) => u != null).length}/${r.s.length}</small></h4>
+      <div class="slots">${r.s.map((u, i) => {
+        const tg = ED.target && ED.target.r === r.u && ED.target.i === i ? " target" : "";
+        return u != null && byU[u] ? `<button class="slot full${canPlace ? " valid swap" : ""}${tg}" data-r="${r.u}" data-i="${i}" title="${esc(nm(CAT.miners[byU[u]]))}"><img src="${minerIcon(byU[u])}" alt="" draggable="false"><span>${esc(nm(CAT.miners[byU[u]]))}</span><i class="x">✕</i></button>`
+          : `<button class="slot${canPlace ? " valid" : ""}${tg}" data-r="${r.u}" data-i="${i}"><b>+</b><span>${t("edFree")}</span></button>`; }).join("")}</div></div>`;
+    h += `<div class="ed-racks">${on.map(rk).join("")}${fu.map(rk).join("")}</div>`;
+    if (!on.length && !fu.length) h += `<p class="muted small">${t("noStored")}</p>`;
+  } else if (ED.tab === "racks") {
+    h += `<h3 class="edh">${t("racksPlaced", { n: on.length, m: spots() })}</h3><div class="ed-list">` + on.map((r) => `<div class="ed-row"><img src="${rackIcon(r.r)}" alt=""><div><b>${esc(nm(CAT.racks[r.r]))}</b><small class="muted">${t("slots", { n: r.s.length })}${CAT.racks[r.r].bonus ? " · " + t("bonus", { b: CAT.racks[r.r].bonus }) : ""}</small></div><button class="btn small" data-off="${r.u}">${t("store_")}</button></div>`).join("") + `</div>`;
+    if (on.length >= spots()) h += `<button class="btn ghost wide" data-shop="room">${t("moreRoom")} ›</button>`;
+    h += `<h3 class="edh">${t("racksStored")}</h3>` + (off.length ? `<div class="ed-list">` + off.map((r) => `<div class="ed-row"><img src="${rackIcon(r.r)}" alt=""><div><b>${esc(nm(CAT.racks[r.r]))}</b><small class="muted">${t("slots", { n: r.s.length })}</small></div><button class="btn small primary" data-on="${r.u}" ${on.length >= spots() ? "disabled" : ""}>${t("place")}</button></div>`).join("") + `</div>` : `<p class="muted small">${t("noStored")}</p>`);
+    if (fu.length) h += `<h3 class="edh">${t("furnTitle")}</h3><div class="ed-list">` + fu.map((r) => `<div class="ed-row"><img src="${furnIcon(r.r)}" alt=""><div><b>${esc(nm(holder(r)))}</b><small class="muted">${t("slots", { n: r.s.length })}</small></div></div>`).join("") + `</div>`;
+    h += `<button class="btn wide" data-shop="racks">${t("tRacks")} ›</button>`;
+  } else if (ED.tab === "decor") {
+    if (!inv.decor.length) h += `<p class="muted small">${t("noDecor")}</p><button class="btn wide" data-shop="decor">${t("tDecor")} ›</button>`;
+    else h += CAT.decor_spots.map((sp) => { const own = inv.decor.filter((d) => CAT.decor[d].spot === sp); if (!own.length) return "";
+      const cur = inv.placed_decor[sp] || "";
+      return `<h3 class="edh">${t("spot_" + sp)}</h3><div class="ed-pick"><button class="${!cur ? "on" : ""}" data-spot="${sp}" data-item=""><i class="none">∅</i><span>${t("none")}</span></button>${own.map((d) => `<button class="${d === cur ? "on" : ""}" data-spot="${sp}" data-item="${d}"><img src="${decorIcon(d)}" alt=""><span>${esc(nm(CAT.decor[d]))}</span><small>+${CAT.decor[d].bonus} %</small></button>`).join("")}</div>`; }).join("");
+  } else {
+    h += `<div class="ed-pick skins">${inv.skins.map((s) => `<button class="${s === inv.skin ? "on" : ""}" data-skin="${s}"><img src="${skinIcon(s)}" alt=""><span>${esc(nm(CAT.skins[s]))}</span></button>`).join("")}</div><button class="btn wide" data-shop="skins">${t("tSkins")} ›</button>`;
+  }
+  const body = $("#shBody"), st = body.scrollTop; body.innerHTML = h; body.scrollTop = st;
+}
+$("#edTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-edtab]"); if (!b || !ED) return; sfx.tab(); ED.tab = b.dataset.edtab; ED.hold = ED.target = null; renderEditor(); $("#shBody").scrollTop = 0; });
 $("#shBody").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.off) return roomAct({ action: "rack_off", rack: +b.dataset.off });
-  if (b.dataset.on) return roomAct({ action: "rack_on", rack: +b.dataset.on });
-  if (b.dataset.skin) return roomAct({ action: "skin", item: b.dataset.skin });
-  if (b.dataset.shop) { closeSheet(); shopTab = b.dataset.shop; go("shop"); return; }
-  if (b.dataset.auto) { const r = S.inv.racks.find((x) => x.on && x.s.includes(null)); if (!r) { toast(t("moreRoom")); return; } return roomAct({ action: "miner", rack: r.u, slot: r.s.indexOf(null), miner: +b.dataset.auto }); }
+  const b = e.target.closest("button"); if (!b || !ED) return;
+  if (b.dataset.shop) { if (ED.ops.length && !confirm(t("edDiscard"))) return; closeSheet(true); shopTab = b.dataset.shop; go("shop"); return; }
+  if (b.dataset.off) return edDo({ action: "rack_off", rack: +b.dataset.off });
+  if (b.dataset.on) return edDo({ action: "rack_on", rack: +b.dataset.on });
+  if (b.dataset.skin) return edDo({ action: "skin", item: b.dataset.skin });
+  if (b.dataset.spot != null) return edDo({ action: "decor", spot: b.dataset.spot, item: b.dataset.item || "" });
+  if (b.dataset.hold) {
+    const u = +b.dataset.hold; sfx.click();
+    if (ED.target) { const tg = ED.target; return edPut(tg.r, tg.i, u); }
+    ED.hold = ED.hold === u ? null : u; renderEditor(); return;
+  }
   if (b.dataset.r) {
-    const r = S.inv.racks.find((x) => x.u === +b.dataset.r), i = +b.dataset.i;
-    if (r.s[i] != null) return roomAct({ action: "unminer", rack: r.u, slot: i });
-    const placedU = new Set(S.inv.racks.filter((x) => x.on).flatMap((x) => x.s.filter((u) => u != null)));
-    const free = S.inv.miners.filter((m) => !placedU.has(m.u));
-    if (!free.length) { closeSheet(); shopTab = "miners"; go("shop"); return; }
-    $("#shBody").innerHTML = `<p class="muted">${t("pickMiner")}</p><div class="pick">${free.sort((a, c) => CAT.miners[c.m].power - CAT.miners[a.m].power).map((m) => `<button data-put="${m.u}"><img src="${minerIcon(m.m)}" alt=""><span>${esc(nm(CAT.miners[m.m]))}</span><small class="muted">${fmtH(CAT.miners[m.m].power)}</small></button>`).join("")}</div>`;
-    $("#shBody").onclick = (ev) => { const p = ev.target.closest("[data-put]"); if (!p) return; $("#shBody").onclick = null; roomAct({ action: "miner", rack: r.u, slot: i, miner: +p.dataset.put }); };
+    const r = ED.inv.racks.find((x) => x.u === +b.dataset.r), i = +b.dataset.i; sheetRack = r.u; if (room) room.sel = r.u;
+    if (ED.hold != null) return edPut(r.u, i, ED.hold);
+    if (r.s[i] != null) return edDo({ action: "unminer", rack: r.u, slot: i });
+    sfx.click(); ED.target = ED.target && ED.target.r === r.u && ED.target.i === i ? null : { r: r.u, i };
+    if (ED.target && !edPlaced(ED.inv).size && !ED.inv.miners.length) { closeSheet(true); shopTab = "miners"; go("shop"); return; }
+    renderEditor(); const tr = $("#shBody .ed-tray"); if (ED.target && tr) tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 });
-$("#shBody").addEventListener("change", (e) => { const s = e.target.closest("select[data-spot]"); if (s) roomAct({ action: "decor", spot: s.dataset.spot, item: s.value }); });
+// arrastrar (PC): de la bandeja a un espacio
+$("#shBody").addEventListener("dragstart", (e) => { const b = e.target.closest("[data-hold]"); if (!b || !ED) return; e.dataTransfer.setData("text/plain", b.dataset.hold); e.dataTransfer.effectAllowed = "move"; b.classList.add("dragging"); $$("#shBody .slot").forEach((s) => s.classList.add("valid")); });
+$("#shBody").addEventListener("dragend", () => { $$("#shBody .slot.valid").forEach((s) => ED && ED.hold == null && s.classList.remove("valid")); $$("#shBody .dragging").forEach((s) => s.classList.remove("dragging")); });
+$("#shBody").addEventListener("dragover", (e) => { const s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; $$("#shBody .slot.over").forEach((x) => x !== s && x.classList.remove("over")); s.classList.add("over"); });
+$("#shBody").addEventListener("dragleave", (e) => { const s = e.target.closest(".slot"); if (s && !s.contains(e.relatedTarget)) s.classList.remove("over"); });
+$("#shBody").addEventListener("drop", (e) => { const s = e.target.closest(".slot"); if (!s || !ED) return; e.preventDefault(); const u = +e.dataTransfer.getData("text/plain"); if (u) edPut(+s.dataset.r, +s.dataset.i, u); });
 
 /* ---------------- ARCADE ---------------- */
 const GT = (id) => ({ name: t("g_" + id), desc: t("g_" + id + "_d"), start: t("tapStart"), perfect: t("perfect"), miss: t("miss"), lives: t("lives"), time: t("time") });
@@ -460,14 +546,17 @@ async function renderGems() {
   $("#step2").textContent = t("step2", { id: CAT.binance_id });
   const first = !(ME && ME.payer);
   $("#packList").innerHTML = CAT.packs.map((p, i) => { const bonus = first ? Math.floor(p.gems * CAT.first_pack_bonus) : 0;
-    return `<button class="pack ${p.id === pack ? "on" : ""} ${p.tag ? "tag-" + p.tag : ""}" data-pack="${p.id}">${p.tag ? `<span class="tagb">${t("tag_" + p.tag)}</span>` : ""}<div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`; }).join("");
+    return `<button class="pack ${p.id === pack ? "on" : ""} ${p.tag ? "tag-" + p.tag : ""}" data-pack="${p.id}">${p.tag ? `<span class="tagb">${t("tag_" + p.tag)}</span>` : ""}<div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div><span class="buyb">${p.id === pack ? "✓ " : ""}${t("buy")}</span></button>`; }).join("");
   const p = CAT.packs.find((x) => x.id === pack) || CAT.packs[0];
   $("#binId").textContent = CAT.binance_id; $("#payAmount").innerHTML = `${t("exactAmount")}: <b>${p.usdt} USDT</b> → ◆ ${fmt(p.gems)}`;
   const guest = !ME || ME.guest; $("#gemsLinkNote").hidden = !guest; $("#orderForm").hidden = guest;
+  if (focusPay) { focusPay = false; const el = guest ? $("#gemsLinkNote") : $("#payBox");
+    setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: guest ? "center" : "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      if (!guest && matchMedia("(pointer:fine)").matches) $("#orderId").focus({ preventScroll: true }); }, 60); }
   const orders = (ME && ME.orders) || [];
   $("#orderList").innerHTML = orders.length ? orders.map((o) => `<div class="ord"><span>${esc(o.created_at ? o.created_at.slice(0, 10) : "")} · ${esc(o.amount)} USDT · ◆ ${fmt(o.gems + (o.bonus_gems || 0))}<br><small class="muted">#${esc(o.binance_order_id)}</small>${o.note ? `<br><small>${esc(o.note)}</small>` : ""}</span><span class="s s-${esc(o.status)}">${t("st_" + o.status)}</span></div>`).join("") : `<p class="muted small">${t("noOrders")}</p>`;
 }
-$("#packList").addEventListener("click", (e) => { const b = e.target.closest("[data-pack]"); if (!b) return; pack = b.dataset.pack; sfx.click(); renderGems(); });
+$("#packList").addEventListener("click", (e) => { const b = e.target.closest("[data-pack]"); if (!b) return; pack = b.dataset.pack; sfx.click(); focusPay = true; buyFlow = true; renderGems(); });   // tocar un pack = ir directo a pagar (o a guardar la cuenta si es invitado)
 $("#copyBin").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#binId").textContent); toast(t("copied")); } catch { toast($("#binId").textContent); } });
 $("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("#orderErr").textContent = "";
@@ -484,13 +573,13 @@ function renderAccount() {
 $("#linkForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("#linkErr").textContent = "";
   try { const r = await api("/juegos/auth/link", { method: "POST", body: { email: $("#lEmail").value.trim(), password: $("#lPass").value, accept_terms: $("#lTerms").checked } });
-    localStorage.setItem(TOKEN, r.token); $("#lPass").value = ""; await loadState(); toast(t("buyOk")); renderAccount(); }
+    localStorage.setItem(TOKEN, r.token); $("#lPass").value = ""; await loadState(); toast(t("buyOk")); renderAccount(); if (buyFlow) { buyFlow = false; focusPay = true; go("gems"); } }
   catch (ex) { $("#linkErr").textContent = ex.message; }
 });
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("#loginErr").textContent = "";
   try { const r = await api("/juegos/auth/login", { method: "POST", auth: false, body: { email: $("#iEmail").value.trim(), password: $("#iPass").value } });
-    localStorage.setItem(TOKEN, r.token); $("#iPass").value = ""; await loadState(); toast(t("buyOk")); renderAccount(); }
+    localStorage.setItem(TOKEN, r.token); $("#iPass").value = ""; await loadState(); toast(t("buyOk")); renderAccount(); if (buyFlow) { buyFlow = false; focusPay = true; go("gems"); } }
   catch (ex) { $("#loginErr").textContent = ex.message; }
 });
 $("#saveNick").addEventListener("click", async () => { try { await api("/juegos/me/profile", { method: "POST", body: { nick: $("#nick").value } }); await loadState(); toast(t("buyOk")); } catch (e) { toast(e.message); } });
@@ -579,6 +668,10 @@ async function boot() {
   try { await ensureSession(); }
   catch (e) { $("#v-loading p").textContent = e.message || t("offline"); setTimeout(boot, 5000); return; }
   applyI18n(); const h0 = location.hash.slice(1); go(["tour", "invite", "cash"].includes(h0) ? h0 : "base", false); renderChips();
+  // ?buy=p10 (desde la tienda jcads.net/juegos): abre Gemas con ese pack elegido; si es invitado, la pantalla pide guardar la cuenta primero
+  const bq = new URLSearchParams(location.search).get("buy");
+  if (bq) { try { history.replaceState(null, "", location.pathname + location.hash); } catch { /* nada */ }
+    if (CAT && CAT.packs.some((p) => p.id === bq)) { pack = bq; buyFlow = true; focusPay = true; go("gems"); } }
   requestAnimationFrame(roomLoop); setInterval(tickBlock, 1000); tickBlock();
   setInterval(() => { if (!document.hidden && view === "base") loadState().then(() => view === "base" && renderBase()).catch(() => {}); }, 60000);
   const unlock = () => { initAudio(); applySettings(); playMusic("base"); removeEventListener("pointerdown", unlock); removeEventListener("keydown", unlock); };

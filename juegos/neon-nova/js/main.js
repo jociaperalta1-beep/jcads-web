@@ -358,9 +358,9 @@ function renderGems() {
   $("#packList").innerHTML = cat.packs.map((p, i) => {
     const bonus = first ? Math.floor(p.gems * cat.first_pack_bonus) : 0;
     return `<button class="pack ${p.id === pack ? "on" : ""} ${p.tag ? "tag-" + p.tag : ""}" data-pack="${p.id}">${p.tag ? `<span class="tagb">${t("tag_" + p.tag)}</span>` : ""}
-      <div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} ${t("gemsWord")} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div></button>`;
+      <div class="g">${fmt(p.gems)}</div><div class="x">${p.extra_pct ? t("extraPct", { p: p.extra_pct }) : "&nbsp;"}</div><div class="bonus">${bonus ? `+${fmt(bonus)} ${t("gemsWord")} (1ª)` : "&nbsp;"}</div><div class="p">${p.usdt} USDT</div><span class="buyb">${p.id === pack ? "✓ " : ""}${t("buy")}</span></button>`;
   }).join("");
-  $$(".pack").forEach((b) => b.addEventListener("click", () => { pack = b.dataset.pack; sfx.click(); renderGems(); }));
+  $$(".pack").forEach((b) => b.addEventListener("click", () => { pack = b.dataset.pack; sfx.click(); renderGems(); focusPay(); }));   // tocar un pack = ir directo a pagar
   const p = cat.packs.find((x) => x.id === pack) || cat.packs[0];
   $("#binId").textContent = cat.binance_id;
   $("#payAmount").innerHTML = `${t("exactAmount")}: <b>${p.usdt} USDT</b> → ◆ ${fmt(p.gems)}`;
@@ -370,6 +370,11 @@ function renderGems() {
   $("#orderList").innerHTML = orders.length ? orders.map((o) => `<div class="ord"><span>${esc(o.created_at ? o.created_at.slice(0, 10) : "")} · ${o.amount} USDT · ◆ ${fmt(o.gems + (o.bonus_gems || 0))}<br><small class="muted">#${esc(o.binance_order_id)}</small>${o.note ? `<br><small>${esc(o.note)}</small>` : ""}</span><span class="s s-${o.status}">${t("st_" + o.status)}</span></div>`).join("") : `<p class="muted small">${t("noOrders")}</p>`;
   clearInterval(renderGems.iv);
   if (orders.some((o) => o.status === "pending")) renderGems.iv = setInterval(async () => { if (current !== "gems") return clearInterval(renderGems.iv); try { const before = JSON.stringify(me.orders); setMe(await api("/juegos/me")); if (JSON.stringify(me.orders) !== before) { renderGems(); sfx.buy(); } } catch { /* nada */ } }, 20000);
+}
+function focusPay() {
+  const guest = !me || me.guest, el = guest ? $("#gemsLinkNote") : $("#payBox");
+  setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: guest ? "center" : "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    if (!guest && matchMedia("(pointer:fine)").matches) $("#orderId").focus({ preventScroll: true }); }, 60);
 }
 $("#copyBin").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#binId").textContent); toast(t("copied")); } catch { toast($("#binId").textContent); } });
 $("#orderForm").addEventListener("submit", async (e) => {

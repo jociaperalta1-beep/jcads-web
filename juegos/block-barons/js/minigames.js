@@ -24,6 +24,7 @@ class Base {
         if (this.stopped) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now; this.t += dt;
         this.fit(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = "#07031a"; g.fillRect(0, 0, this.cv.width, this.cv.height);
+        if (this.ox > 24) this.frame(g);   // PC/tablet horizontal: marco neón alrededor del área de juego
         const sh = this.shake > 0 ? (this.shake -= dt, (Math.random() - 0.5) * 8) : 0;
         g.setTransform(this.sc, 0, 0, this.sc, this.ox + sh * this.sc, this.oy); g.save(); g.beginPath(); g.rect(0, 0, LW, LH); g.clip();
         if (this.started && !this.done) this.update(dt); this.render(g, dt); this.fx(g, dt);
@@ -32,6 +33,15 @@ class Base {
       };
       requestAnimationFrame(loop);
     });
+  }
+  frame(g) {
+    const cw = this.cv.width, ch = this.cv.height, x0 = this.ox, x1 = this.ox + LW * this.sc, c = this.color || "#4ff3ff";
+    const rg = g.createRadialGradient(cw / 2, ch / 2, LW * this.sc * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.75);
+    rg.addColorStop(0, c + "33"); rg.addColorStop(0.45, "rgba(122,60,255,.12)"); rg.addColorStop(1, "rgba(7,3,26,0)"); g.fillStyle = rg; g.fillRect(0, 0, cw, ch);
+    g.fillStyle = "rgba(255,255,255,.035)"; const step = Math.max(24, Math.round(this.sc * 24));
+    for (let x = x0 % step; x < cw; x += step) if (x < x0 - 4 || x > x1 + 4) g.fillRect(Math.round(x), 0, 1, ch);
+    for (let y = 0; y < ch; y += step) { g.fillRect(0, y, Math.max(0, x0 - 4), 1); g.fillRect(x1 + 4, y, cw, 1); }
+    g.shadowColor = c; g.shadowBlur = 18; g.fillStyle = c; g.fillRect(Math.round(x0) - 3, this.oy, 3, LH * this.sc); g.fillRect(Math.round(x1), this.oy, 3, LH * this.sc); g.shadowBlur = 0;
   }
   toLocal(e) { const r = this.cv.getBoundingClientRect(), d = this.cv.width / r.width; return { x: ((e.clientX - r.left) * d - this.ox) / this.sc, y: ((e.clientY - r.top) * d - this.oy) / this.sc }; }
   input(p) { if (!this.started) { this.started = true; sfx.click(); this.begin && this.begin(); return; } if (!this.done) this.tap(p); }

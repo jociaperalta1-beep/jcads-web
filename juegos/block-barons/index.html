@@ -21,7 +21,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/bb.css?v=3">
+<link rel="stylesheet" href="css/bb.css?v=4">
 <link rel="stylesheet" href="../css/earn.css?v=1">
 </head>
 <body>
@@ -42,9 +42,9 @@
 
     <!-- BASE -->
     <section class="view" id="v-base" hidden>
-      <div class="roomwrap"><canvas id="room" aria-label="Tu sala de minería"></canvas>
+      <div class="roomwrap"><div class="roomstage"><canvas id="room" aria-label="Tu sala de minería"></canvas>
         <div class="roomtop"><div class="leaguechip" id="leagueChip"></div><button class="btn small edit" id="bEdit" data-t="editRoom"></button></div>
-      </div>
+      </div></div>
       <div class="scroll">
         <button class="btn daily" id="bDaily" hidden></button>
         <div class="panel block">
@@ -266,8 +266,15 @@
   </nav>
 </div>
 
-<!-- Editor de la sala (hoja inferior) -->
-<div class="sheet" id="sheet" hidden><div class="sh-in"><div class="sh-head"><b id="shTitle"></b><button class="btn small" id="shClose">✕</button></div><div class="sh-body" id="shBody"></div></div></div>
+<!-- Editor de la sala: hoja inferior (celular/tablet) o panel lateral (PC); la sala queda a la vista -->
+<div class="sheet editor" id="sheet" hidden><div class="sh-in" role="dialog" aria-labelledby="shTitle">
+  <div class="sh-grab" aria-hidden="true"></div>
+  <div class="sh-head"><b id="shTitle"></b><span class="ed-pend" id="edPend" hidden></span><button class="btn small" id="shClose" aria-label="✕">✕</button></div>
+  <nav class="ed-tabs" id="edTabs"><button data-edtab="miners" data-t="edTabMiners"></button><button data-edtab="racks" data-t="edTabRacks"></button><button data-edtab="decor" data-t="edTabDecor"></button><button data-edtab="skin" data-t="edTabSkin"></button></nav>
+  <p class="ed-hint" id="edHint"></p>
+  <div class="sh-body" id="shBody"></div>
+  <div class="ed-foot"><button class="btn" id="edCancel" data-t="edCancel"></button><button class="btn primary" id="edSave" data-t="edSave"></button></div>
+</div></div>
 
 <!-- Minijuego a pantalla completa (sin anuncios) -->
 <div id="mg" hidden>
@@ -286,6 +293,6 @@
 <div id="fly"></div>
 
 <script src="../js/tg.js?v=1"></script>
-<script type="module" src="js/main.js?v=6"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>

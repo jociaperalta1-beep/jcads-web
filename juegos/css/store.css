@@ -69,3 +69,10 @@ summary{cursor:pointer;font-weight:800}details p{margin:8px 0 2px;color:#d5d8ff}
 .bbname{background:none;-webkit-background-clip:initial;background-clip:initial;color:#ffd447;text-shadow:5px 5px 0 #7a2bff,0 0 26px rgba(255,212,71,.55);filter:none;font-style:normal}
 .bbname span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#4ff3ff;text-shadow:5px 5px 0 #ff2bb5,0 0 26px rgba(79,243,255,.55);letter-spacing:.14em;font-size:.8em}
 .bbgal img{border-color:rgba(255,212,71,.35)}
+
+/* packs: cada tarjeta lleva a BLOCK BARONS › Gemas con ese pack elegido (2027-01-02) */
+a.pack{display:block;color:var(--txt,#fff);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .15s,border-color .15s}
+a.pack:hover,a.pack:focus-visible{transform:translateY(-3px);border-color:#5ff0ff;box-shadow:0 0 24px rgba(95,240,255,.4);outline:none}
+a.pack:active{transform:scale(.97)}
+.pack .buyb{display:block;margin:10px auto 0;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#ffb22e,#ff4fd8);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+a.pack:hover .buyb{background:linear-gradient(90deg,#ffd447,#ff6fe0)}

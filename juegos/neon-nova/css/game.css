@@ -153,3 +153,27 @@ select{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px s
 .pack.tag-best{border-color:var(--yl);background:linear-gradient(160deg,rgba(110,70,10,.8),rgba(90,16,90,.9));box-shadow:0 0 18px rgba(255,212,71,.35)}.pack.tag-best .tagb{background:var(--yl);color:#1a0a2a}
 .pack.tag-popular{border-color:var(--mg)}
 .packs{row-gap:16px}
+
+/* packs de gemas: botón Comprar visible; tocar el pack lleva directo a pagar (2027-01-02) */
+.pack{transition:transform .12s,box-shadow .15s,border-color .15s}
+.pack:hover{border-color:var(--cy);box-shadow:0 0 20px rgba(95,240,255,.35)}
+.pack:active{transform:scale(.97)}
+.pack .buyb{display:block;margin:8px auto 0;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#1fd4ff,#ff4fd8);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pack.on .buyb{background:linear-gradient(90deg,#7dff6b,#2bd1ff);color:#06241a;text-shadow:none}
+.flash{animation:flashbox 1.2s ease}
+@keyframes flashbox{0%,60%{box-shadow:0 0 0 2px var(--yl),0 0 30px rgba(255,216,77,.6)}100%{box-shadow:none}}
+
+/* PC (≥1024px): los menús usan el ancho; el campo de juego ya ocupa toda la altura */
+@media (min-width:1024px){
+  .bar,.scroll,.tabs{max-width:1180px}
+  .bar{padding-left:28px;padding-right:28px}
+  .scroll{padding-left:28px;padding-right:28px}
+  .title-main{max-width:820px;gap:14px}
+  .title-main .grid2{grid-template-columns:repeat(3,1fr);width:100%;gap:12px}
+  .title-main>.survey+.grid2{grid-template-columns:1fr 1fr}
+  .title-main .btn{font-size:17px;padding:14px 18px}
+  .title-main .btn.big{font-size:30px;padding:20px;max-width:560px}
+  .title-main .daily{max-width:560px;width:100%}
+  .packs{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
+}
