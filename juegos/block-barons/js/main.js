@@ -66,8 +66,16 @@ function go(name, push = true) {
   placeAds(name);
   playMusic("base");
   $("#views").scrollTop = 0; const sc = $("#v-" + name + " .scroll"); if (sc) sc.scrollTop = 0;
+  tgBack();
 }
 function back() { go(hist.pop() || "more", false); }
+/* Telegram Mini App: botón Atrás nativo (js/tg.js). Fuera de Telegram JCTG es null y no hace nada. */
+function tgBack() {
+  const T = window.JCTG; if (!T) return;
+  if (mgRun) return T.back(() => mgRun && mgRun.quit());
+  if (view === "base" || view === "loading") return T.back(null);
+  T.back(() => { sfx.click(); hist.length ? back() : go("base", false); });
+}
 const earn = createEarn({ api, lang: L, toast, game: "block-barons", gameName: "BLOCK BARONS", accountGo: 'data-go="account"', arcadeGo: 'data-nav="arcade"' });
 document.addEventListener("click", (e) => {
   const n = e.target.closest("[data-nav]"); if (n) { initAudio(); sfx.tab(); go(n.dataset.nav); return; }
@@ -231,8 +239,8 @@ async function playGame(id) {
   S.energy.now = r.energy; renderChips();
   $("#mg").hidden = false; $("#mgScore").textContent = "0"; $("#mgInfo").textContent = ""; playMusic("arcade");
   const G = GAMES[id]; const g = new G($("#mgCv"), { onScore: (s) => ($("#mgScore").textContent = s), onInfo: (s) => ($("#mgInfo").textContent = s) }, r.seed, GT(id));
-  mgRun = g;
-  const res = await g.run(); mgRun = null;
+  mgRun = g; tgBack();
+  const res = await g.run(); mgRun = null; tgBack();
   $("#mg").hidden = true; playMusic("base");
   const best = JSON.parse(localStorage.getItem(bestKey) || "{}"); if (res.score > (best[id] || 0)) { best[id] = res.score; localStorage.setItem(bestKey, JSON.stringify(best)); }
   let out; try { out = await api("/juegos/mining/mg/finish", { method: "POST", body: { run_id: r.run_id, score: res.score } }); setS(out.state); }

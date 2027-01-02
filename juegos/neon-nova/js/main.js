@@ -74,8 +74,16 @@ function show(name, push = true) {
   if (r) r();
   renderWallet(); placeAds(name);
   if (["invite", "cash", "surveys", "title", "map", "armory", "gems", "account", "scores", "settings", "help"].includes(name)) playMusic("menu");
+  tgBack();
 }
 function back() { show(stack.pop() || "title", false); }
+/* Telegram Mini App: botón Atrás nativo (js/tg.js). Fuera de Telegram JCTG es null y no hace nada. */
+function tgBack() {
+  const T = window.JCTG; if (!T) return;
+  if (current === "game") return T.back(() => { if (game && game.running) pause(!game.paused); });
+  if (current === "title" || current === "loading") return T.back(null);
+  T.back(() => { sfx.click(); current === "result" ? show("title", false) : back(); });
+}
 const earn = createEarn({ api, lang: getLang, toast, game: "neon-nova", gameName: "NEON NOVA", accountGo: 'data-go="account"', arcadeGo: "" });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]"); if (!b) return;
@@ -175,7 +183,7 @@ async function startRun(level) {
   }
   runStartPending = false;
   run = { id: rid, level, revives: 0 };
-  $$(".screen").forEach((s) => (s.hidden = true)); current = "game";
+  $$(".screen").forEach((s) => (s.hidden = true)); current = "game"; tgBack();
   $("#hud").hidden = false;
   game.settings = { shake: settings.shake, vibrate: settings.vibrate, quality: settings.quality };
   game.start({ level, loadout: loadout(), seed });
@@ -227,7 +235,7 @@ async function finishRun(res, silent) {
   showResult(res, srv);
 }
 function showResult(res, srv) {
-  $$(".screen").forEach((s) => (s.hidden = true)); $("#s-result").hidden = false; current = "result";
+  $$(".screen").forEach((s) => (s.hidden = true)); $("#s-result").hidden = false; current = "result"; tgBack();
   playMusic("menu");
   const win = res.cleared && (!srv || srv.cleared);
   $("#rTitle").textContent = win ? t("resultWin") : res.level === 0 ? t("endless") : t("resultLose");
